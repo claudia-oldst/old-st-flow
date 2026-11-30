@@ -57,6 +57,10 @@ export function WorkingSprintBar({ sprints, working, onPick, today, members, tot
             <span className="text-xs text-dim font-mono">{format(parseISO(working.start_date), "d MMM")} → {format(parseISO(working.end_date), "d MMM")}</span>
             <MemberAvatarStack members={inSprint.map((m) => ({ id: m.user_id, name: m.member.name, avatar_color: m.member.avatar_color }))} size="xs" max={6} />
             <div className="flex-1 flex items-center gap-6 min-w-[300px]">
+              <span className="flex items-center gap-3 text-[10px] text-dimmer">
+                <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-health-good" />Committed</span>
+                <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-brand-gold" />Planned</span>
+              </span>
               <div className="w-56"><ThinCapBar wide label="FE" committed={totals?.sprint.FE.committed ?? 0} planned={totals?.sprint.FE.planned ?? 0} cap={caps?.FE ?? 0} /></div>
               <div className="w-56"><ThinCapBar wide label="BE" committed={totals?.sprint.BE.committed ?? 0} planned={totals?.sprint.BE.planned ?? 0} cap={caps?.BE ?? 0} /></div>
             </div>

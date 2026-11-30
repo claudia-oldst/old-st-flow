@@ -44,13 +44,14 @@ export function SprintCapacityPanel({ members, totals, capFor, activeIds = [], o
               const c = load?.committed ?? 0;
               const p = load?.planned ?? 0;
               const cap = capFor(m.user_id, d);
-              const over = c + p - cap;
+              const left = cap - c - p;
               return (
-                <div key={d} className="flex items-center gap-2 min-w-[320px]">
-                  <div className="w-44"><ThinCapBar label={d} committed={c} planned={p} cap={cap} /></div>
-                  <span className={cn("text-[11px] text-dim font-mono whitespace-nowrap", over > 0 && "text-primary")}>
-                    {formatHours(c)} committed · {formatHours(p)} planned / {formatHours(cap)}
-                    {over > 0 && ` · +${formatHours(over)} over`}
+                <div key={d} className="flex items-center gap-3 min-w-[360px]">
+                  <span className="text-[10px] font-semibold text-dim rounded bg-white/5 px-1.5 py-0.5 w-8 text-center">{d}</span>
+                  <div className="w-56"><ThinCapBar wide hideLabel hideValue label={d} committed={c} planned={p} cap={cap} /></div>
+                  <span className="text-xs font-mono whitespace-nowrap w-24">{formatHours(c + p)} <span className="text-dimmer">of {formatHours(cap)}</span></span>
+                  <span className={cn("text-[11px] whitespace-nowrap w-20", left < 0 ? "text-primary font-semibold" : "text-dimmer")}>
+                    {left < 0 ? `${formatHours(-left)} over` : `${formatHours(left)} free`}
                   </span>
                   {rowExtra?.(m, d)}
                 </div>
