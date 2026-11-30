@@ -246,6 +246,8 @@ Deno.serve(async (req) => {
       sprints: ((payload as any).sprints ?? []).length,
       sprint_capacities: ((payload as any).sprint_capacities ?? []).length,
       sprint_tickets: ((payload as any).sprint_tickets ?? []).length,
+      project_notification_prefs: ((payload as any).project_notification_prefs ?? []).length,
+      project_favorites: ((payload as any).project_favorites ?? []).length,
     };
 
     const jsonText = JSON.stringify(payload);

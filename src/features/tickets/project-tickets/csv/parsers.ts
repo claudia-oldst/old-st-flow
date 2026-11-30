@@ -1,6 +1,6 @@
 import type { TicketType } from "@/lib/types";
 
-export type DisciplineStatus = "todo" | "in_progress" | "done";
+export type DisciplineStatus = "todo" | "in_progress" | "for_integration" | "done";
 
 export interface ParsedRow {
   title: string;
@@ -25,6 +25,7 @@ export interface ParsedRow {
 export function parseDiscipline(raw: string | undefined): DisciplineStatus {
   const v = (raw ?? "").trim().toLowerCase().replace(/[\s_-]+/g, "");
   if (v === "done" || v === "complete" || v === "completed") return "done";
+  if (v === "forintegration" || v === "integration" || v === "readyforintegration") return "for_integration";
   if (v === "inprogress" || v === "doing" || v === "active" || v === "wip")
     return "in_progress";
   return "todo";
@@ -54,10 +55,12 @@ export function downloadTicketsTemplate() {
     `,Example: build login page,Standard,4,2,,Authentication,v1,todo,todo,,,jane@acme.com,john@acme.com,,"- User can log in with email\\n- Errors shown inline"`,
     // Bug linked to parent ticket #12
     `42,Example: fix header overflow,Bug,1,0,,UI polish,v1,in_progress,todo,,12,jane@acme.com,,,`,
+    // BE ready for integration
+    `,Example: payments webhook,Standard,0,3,,Payments,v1,,for_integration,,,,john@acme.com,,`,
     // Standard sub-ticket of #12 (split work under a Standard/CR parent)
     `,Example: auth API surface (sub-ticket),Standard,2,3,,Authentication,v1,todo,todo,,12,john@acme.com,,,`,
     // CR with BE work only, two BE assignees
-    `,Example: add export endpoint,CR,0,3,,Reporting,v2,todo,done,,,,"john@acme.com,sara@acme.com",,`,
+    `,Example: add export endpoint,CR,0,3,,Reporting,v2,,done,,,,"john@acme.com,sara@acme.com",,`,
     // Proj-type ticket (uses Project Estimate, Project Status, Project Assignees; FE/BE blank)
     `,Example: client kickoff workshop,Proj,,,8,Discovery,v1,,,In Progress,,,,pm@acme.com,`,
   ];

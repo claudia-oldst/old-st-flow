@@ -115,8 +115,6 @@ function buildTicketPayload(
       current_be_estimate: isProj ? null : r.be,
       original_project_estimate: isProj ? r.proj : null,
       current_project_estimate: isProj ? r.proj : null,
-      fe_status: isProj ? "todo" : r.fe_status,
-      be_status: isProj ? "todo" : r.be_status,
       ...(status_id ? { status_id } : {}),
       epic_id: r.epic.trim() ? epicMap.get(r.epic.trim().toLowerCase()) ?? null : null,
       version: r.version.trim() || null,
@@ -168,6 +166,18 @@ function buildAssigneeRows(
 }
 
 /** Imports the valid parsed rows. Returns true on success. */
+/** Dev status to apply after assignment: only on sides that got an assignee (blank otherwise). */
+export function assignedStatusPatch(
+  r: Pick<ParsedRow, "type" | "fe_status" | "be_status">,
+  slots: Set<string>,
+): Record<string, string> {
+  const patch: Record<string, string> = {};
+  if (r.type === "Proj") return patch;
+  if (slots.has("FE") && r.fe_status !== "todo") patch.fe_status = r.fe_status;
+  if (slots.has("BE") && r.be_status !== "todo") patch.be_status = r.be_status;
+  return patch;
+}
+
 export async function importParsedRows(
   projectId: string,
   tickets: TicketRow[],
@@ -215,9 +225,8 @@ export async function importParsedRows(
       const updates = (createdTickets as { id: string }[]).map((row, idx) => {
         const r = valid[idx];
         if (!r || r.type === "Proj") return null;
-        const patch: Record<string, string> = {};
-        if (assigneeRows.some((a) => a.ticket_id === row.id && a.slot === "FE") && r.fe_status !== "todo") patch.fe_status = r.fe_status;
-        if (assigneeRows.some((a) => a.ticket_id === row.id && a.slot === "BE") && r.be_status !== "todo") patch.be_status = r.be_status;
+        const slots = new Set(assigneeRows.filter((a) => a.ticket_id === row.id).map((a) => a.slot as string));
+        const patch = assignedStatusPatch(r, slots);
         return Object.keys(patch).length ? supabase.from("tickets").update(patch as any).eq("id", row.id) : null;
       }).filter(Boolean);
       await Promise.all(updates);
