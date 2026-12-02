@@ -31,10 +31,9 @@ function useLabelUsage() {
   return useQuery({
     queryKey: USAGE_KEY,
     queryFn: async (): Promise<Map<string, LabelUsage>> => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await (supabase as any).rpc("get_label_usage");
+      const { data, error } = await supabase.rpc("get_label_usage");
       if (error) throw new Error(error.message);
-      return new Map(((data ?? []) as LabelUsage[]).map((u) => [u.label_id, u]));
+      return new Map(((data ?? []) as unknown as LabelUsage[]).map((u) => [u.label_id, u]));
     },
   });
 }

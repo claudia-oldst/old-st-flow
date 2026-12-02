@@ -24,8 +24,8 @@
 - [ ] Signed-in Slack-to-Discussion check — blocked because the external Supabase backend cannot provide a managed test session
 
 # Global ticket labels
-- [ ] Database: labels + ticket_labels, usage lookup, list filter (any selected label), server-side 0hrs/acceptance filters, archive/restore — SQL ready in .lovable/pending/labels-migration.sql, waiting on Supabase reconnection
-- [ ] After migration: add ticket_labels to list realtime + labels embed in fetchTicketById, drop temporary `as any` casts, delete the pending SQL file
+- [x] Database: labels + ticket_labels, usage lookup, list filter (any selected label), server-side 0hrs/acceptance filters, archive/restore
+- [x] Live label updates in lists, labels on directly opened tickets, typed queries
 - [x] Labels column in ticket lists (pills, dots on overflow, inline picker/creator)
 - [x] Labels in ticket details header
 - [x] Labels filter group (Tickets, Feedback, Roadmap)

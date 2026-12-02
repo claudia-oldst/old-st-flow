@@ -13,7 +13,8 @@ export async function fetchTicketById(id: string): Promise<TicketRow | null> {
     .select(
       `*,
        epic:project_epics(epic_name),
-       assignees:ticket_assignees(user_id, slot, created_at, member:team_members(*))`,
+       assignees:ticket_assignees(user_id, slot, created_at, member:team_members(*)),
+       ticket_labels(label_id, created_at)`,
     )
     .eq("id", id)
     .maybeSingle();

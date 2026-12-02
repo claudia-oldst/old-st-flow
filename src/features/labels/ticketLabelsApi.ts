@@ -2,8 +2,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { patchTicketInCaches } from "@/features/tickets/ticketCachePatch";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const ticketLabelsTable = () => (supabase as any).from("ticket_labels");
+const ticketLabelsTable = () => supabase.from("ticket_labels");
 
 /**
  * Add or remove one label on a ticket. Cached lists update straight away and

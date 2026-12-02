@@ -10,7 +10,7 @@ export const PATCH_DEBOUNCE_MS = 300;
 export function changedTicketIds(changes: RealtimeChange[]): string[] {
   const ids = new Set<string>();
   for (const c of changes) {
-    const key = c.table === "tickets" ? "id" : c.table === "ticket_assignees" ? "ticket_id" : null;
+    const key = c.table === "tickets" ? "id" : c.table === "ticket_assignees" || c.table === "ticket_labels" ? "ticket_id" : null;
     if (!key) continue;
     for (const row of [c.new, c.old]) {
       const v = row?.[key];
@@ -59,6 +59,7 @@ export function useTicketListRealtime(projectId: string | undefined, _queryKey?:
   useRealtimeReload(projectId ? [
     { table: "tickets", filter: `project_id=eq.${projectId}` },
     { table: "ticket_assignees" },
+    { table: "ticket_labels" },
     { table: "project_epics", filter: `project_id=eq.${projectId}` },
   ] : null, (changes) => {
     const id = pid.current;

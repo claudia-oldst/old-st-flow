@@ -6,9 +6,7 @@ import { normalizeLabelName, sameLabelName, type Label } from "./labelUtils";
 
 export const LABELS_KEY = ["labels"] as const;
 
-// The generated database types catch up after the labels migration runs.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const labelsTable = () => (supabase as any).from("labels");
+const labelsTable = () => supabase.from("labels");
 
 export async function fetchLabels(): Promise<Label[]> {
   const { data, error } = await labelsTable().select("id, name, color").order("name");

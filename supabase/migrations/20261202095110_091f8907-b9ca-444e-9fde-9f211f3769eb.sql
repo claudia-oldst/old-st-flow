@@ -732,7 +732,6 @@ BEGIN
             'actual_frontend_hours', p.actual_frontend_hours,
             'actual_backend_hours', p.actual_backend_hours,
             'actual_project_hours', p.actual_project_hours,
-            
             'external_source', p.external_source, 'has_acceptance_criteria', coalesce(btrim(p.acceptance_criteria), '') <> '',
             'position', p.position,
             'created_at', p.created_at,
@@ -767,3 +766,5 @@ BEGIN
   );
 END;
 $function$;
+
+NOTIFY pgrst, 'reload schema';
