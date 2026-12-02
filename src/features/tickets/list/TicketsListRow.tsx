@@ -59,7 +59,7 @@ export function TicketsListRow({
             <span className="font-mono text-xs text-dimmer">{t.formatted_id}</span>
             <GithubIssueBadge projectId={t.project_id} issueNumber={t.github_issue_number} />
             {t.ticket_type === "CR" && (
-              <StatusBadge status={t.cr_approval} />
+              <StatusBadge status={t.cr_approval} compact />
             )}
           </span>
         );
