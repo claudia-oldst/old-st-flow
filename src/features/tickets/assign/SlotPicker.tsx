@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 import { MemberAvatar } from "@/components/MemberAvatar";
 import type { ProjectMember, TeamMember } from "@/lib/types";
@@ -14,6 +15,7 @@ export function SlotPicker({
   showRole,
   query = "",
   loadFor,
+  beforeMembers,
 }: {
   label: string;
   description?: string;
@@ -24,12 +26,15 @@ export function SlotPicker({
   query?: string;
   /** Optional sprint load shown on each chip, e.g. "33 → 45 / 60h". */
   loadFor?: (userId: string, selected: boolean) => { label: string; over: boolean } | null;
+  /** Optional controls inside this section, above the member pills. */
+  beforeMembers?: ReactNode;
 }) {
   const shown = filterMembers(members, query, selected);
   return (
     <div>
       <div className="text-xs uppercase tracking-wider text-dimmer mb-1">{label}</div>
       {description && <div className="text-[11px] text-dimmer mb-2">{description}</div>}
+      {beforeMembers}
       {members.length === 0 ? (
         <div className="text-sm text-dim p-3 rounded-lg bg-white/5 hairline">
           No project members available. Add one in the Team tab.

@@ -45,6 +45,13 @@
 - [x] Test lazy loading and estimate rules; preview compilation passes (11 focused tests)
 - [ ] Signed-in Parent/Child and Roadmap verification — user-managed Supabase cannot provide a managed session
 
+# Assign dialog sprint planning
+- [x] Add independent FE/BE sprint and Planned/Committed controls above assignee pills
+- [x] Default existing plans first, otherwise current, next, then latest open sprint; use No sprint if only closed sprints remain
+- [x] Preserve QA assignment access while restricting sprint controls to PMBA, Operations and Director
+- [x] Reuse sprint mutation rules without changing assignees or sending assignment notifications; 35 focused tests and preview compilation pass
+- [ ] Signed-in assignment check — external Supabase cannot provide a managed session; do not modify live tickets for testing
+
 # Symmetric parent and child links
 - [x] Use the same rules in both pickers, including ticket creation and Feedback conversion
 - [x] Allow Bug-under-Bug in the database while retaining numbering, loop checks and role permissions

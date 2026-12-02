@@ -9,12 +9,18 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import type { ProjectMember, TeamMember } from "@/lib/types";
+import { hasPmbaRights, type ProjectMember, type TeamMember } from "@/lib/types";
 import { Users } from "lucide-react";
 import { toast } from "sonner";
 import { SlotPicker } from "./assign/SlotPicker";
 import { MemberSearchInput } from "./assign/MemberSearchInput";
 import { GithubRepoPrompt } from "@/features/github/GithubRepoPrompt";
+import { useProjectRole } from "@/features/team/useProjectRole";
+import { useRoadmapMutations } from "@/features/sprints/roadmap/useRoadmapMutations";
+import { useClosedSprintConfirm } from "@/features/sprints/roadmap/useClosedSprintConfirm";
+import { isEmptyPlan } from "@/features/sprints/roadmap/cellRules";
+import { SprintPlanPicker } from "./assign/SprintPlanPicker";
+import { useAssignSprintPlans } from "./assign/useAssignSprintPlans";
 
 type Slot = "FE" | "BE" | "Project";
 
@@ -41,7 +47,11 @@ export function AssignDialog({ open, onOpenChange, ticketId, projectId, ticketTy
   const [query, setQuery] = useState("");
   const [repoPromptOpen, setRepoPromptOpen] = useState(false);
   const [projectRepoUrl, setProjectRepoUrl] = useState<string | null>(null);
-  // Assigning never touches sprints; sprint commitments live on the Roadmap tab.
+  const role = useProjectRole(projectId);
+  const canPlanSprints = !isProj && hasPmbaRights(role);
+  const sprintPlans = useAssignSprintPlans({ open, ticketId, projectId, enabled: canPlanSprints });
+  const { apply: applySprintPlans } = useRoadmapMutations(projectId);
+  const closedSprint = useClosedSprintConfirm();
   const chosen = true;
 
   useEffect(() => {
@@ -80,6 +90,14 @@ export function AssignDialog({ open, onOpenChange, ticketId, projectId, ticketTy
 
   const performSave = async () => {
     setBusy(true);
+    if (sprintPlans.canApply) {
+      for (const sprint of sprintPlans.closedSprints) {
+        if (!(await closedSprint.ask(sprint))) {
+          setBusy(false);
+          return;
+        }
+      }
+    }
     // Save a minimal diff — untouched rows must stay in place so existing
     // assignees don't get re-notified (the Slack trigger fires on insert).
     const desired: { user_id: string; slot: Slot }[] = [];
@@ -134,6 +152,22 @@ export function AssignDialog({ open, onOpenChange, ticketId, projectId, ticketTy
         await supabase.from("tickets").update(patch).eq("id", ticketId);
       }
     }
+
+    if (sprintPlans.canApply) {
+      const changed = sprintPlans.plans.filter((p) => !isEmptyPlan(p.plan));
+      if (changed.length) {
+        const saved = await applySprintPlans(
+          changed,
+          `${changed.map((p) => p.discipline).join(" + ")} sprint plan${changed.length > 1 ? "s" : ""} updated`,
+        );
+        if (!saved) {
+          setBusy(false);
+          onSaved();
+          return;
+        }
+        await sprintPlans.invalidate();
+      }
+    }
     setBusy(false);
     toast.success("Assignees updated");
     onSaved();
@@ -154,7 +188,7 @@ export function AssignDialog({ open, onOpenChange, ticketId, projectId, ticketTy
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="glass-strong">
+      <DialogContent className="glass-strong sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Users className="h-4 w-4" /> Assign people
@@ -163,6 +197,7 @@ export function AssignDialog({ open, onOpenChange, ticketId, projectId, ticketTy
 
 
         <div className="space-y-6 pt-2 max-h-[60vh] overflow-y-auto">
+          {sprintPlans.error && <div className="rounded-lg bg-destructive/10 p-3 text-xs text-destructive">{sprintPlans.error}</div>}
           {chosen && <MemberSearchInput value={query} onChange={setQuery} />}
           {!chosen ? null : isProj ? (
             <SlotPicker
@@ -184,6 +219,16 @@ export function AssignDialog({ open, onOpenChange, ticketId, projectId, ticketTy
                 members={feEligible}
                 selected={feUserIds}
                 onToggle={(id) => toggle(feUserIds, setFeUserIds, id)}
+                beforeMembers={canPlanSprints && (
+                  <SprintPlanPicker
+                    discipline="FE"
+                    sprints={sprintPlans.sprints}
+                    value={sprintPlans.selections.FE}
+                    allowNone={sprintPlans.allowNone.FE}
+                    disabled={sprintPlans.loading || !!sprintPlans.error || busy}
+                    onChange={(value) => sprintPlans.setSelection("FE", value)}
+                  />
+                )}
               />
               <SlotPicker
                 query={query}
@@ -193,6 +238,16 @@ export function AssignDialog({ open, onOpenChange, ticketId, projectId, ticketTy
                 members={beEligible}
                 selected={beUserIds}
                 onToggle={(id) => toggle(beUserIds, setBeUserIds, id)}
+                beforeMembers={canPlanSprints && (
+                  <SprintPlanPicker
+                    discipline="BE"
+                    sprints={sprintPlans.sprints}
+                    value={sprintPlans.selections.BE}
+                    allowNone={sprintPlans.allowNone.BE}
+                    disabled={sprintPlans.loading || !!sprintPlans.error || busy}
+                    onChange={(value) => sprintPlans.setSelection("BE", value)}
+                  />
+                )}
               />
               <SlotPicker
                 query={query}
@@ -209,9 +264,10 @@ export function AssignDialog({ open, onOpenChange, ticketId, projectId, ticketTy
 
         <DialogFooter>
           <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={handleSave} disabled={busy || !chosen}>Save</Button>
+          <Button onClick={handleSave} disabled={busy || !chosen || sprintPlans.loading}>Save</Button>
         </DialogFooter>
       </DialogContent>
+      {closedSprint.dialog}
       <GithubRepoPrompt
         open={repoPromptOpen}
         projectId={projectId}
