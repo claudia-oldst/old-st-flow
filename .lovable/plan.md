@@ -10,7 +10,7 @@
 ## Matching rules
 - Use each ticket's **current estimate**, including approved revisions, rather than its original estimate.
 - A selected zero-hour option matches when its corresponding estimate is exactly **0 hours**, regardless of assignment.
-- Selecting multiple zero-hour options matches tickets with **any** of those selected estimates at zero.
+- Selecting multiple zero-hour options uses **AND**: every selected discipline must have a zero estimate. Selecting **0hrs FE Estimate** and **0hrs BE Estimate** therefore only shows tickets with both FE = 0h and BE = 0h.
 - If Estimate vs Actual options are also selected, tickets must satisfy both the zero-hour selection and the colour selection; other active filters still apply normally.
 - Clear filters resets these selections too.
 
@@ -20,5 +20,5 @@
 - Filter the already-loaded ticket estimates: no extra downloads, Supabase changes, or live-data updates.
 
 ## Verification
-- Add tests for each discipline at exactly 0h versus a positive estimate, current versus original estimates, multiple selections, and combinations with health and other filters.
+- Add tests for each discipline at exactly 0h versus a positive estimate, current versus original estimates, AND matching for multiple selections (FE = 0h and BE = 0h matches; either positive fails), and combinations with health and other filters.
 - Run the relevant filter tests and check the expanded group and selection count in the page where access is available.
