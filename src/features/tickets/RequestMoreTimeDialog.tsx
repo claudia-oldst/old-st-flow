@@ -1,6 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { bumpCapacityCaches } from "@/features/timelog/useTicketCapacity";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { Minus, Plus } from "lucide-react";
+import { hoursMinutesToDecimal } from "@/features/timelog/utils";
 import {
   Dialog,
   DialogContent,
@@ -12,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   Select,
   SelectContent,
@@ -70,6 +73,9 @@ export function RequestMoreTimeDialog({
     defaultSlot ?? allowedSlots[0] ?? "FE"
   );
   const [hours, setHours] = useState("");
+  const [minutes, setMinutes] = useState("");
+  const [direction, setDirection] = useState<"add" | "reduce">("add");
+  const inputId = useId();
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const queryClient = useQueryClient();
@@ -78,10 +84,18 @@ export function RequestMoreTimeDialog({
     if (!open) return;
     setSlot(defaultSlot ?? allowedSlots[0] ?? "FE");
     setHours("");
+    setMinutes("");
+    setDirection("add");
     setReason("");
   }, [open, defaultSlot, allowedSlots]);
 
-  const additional = parseFloat(hours) || 0;
+  const hoursValue = Number(hours);
+  const minutesValue = Number(minutes);
+  const validAdjustment = Number.isInteger(hoursValue) && hoursValue >= 0
+    && Number.isInteger(minutesValue) && minutesValue >= 0 && minutesValue <= 59;
+  const additional = validAdjustment
+    ? hoursMinutesToDecimal(hours, minutes) * (direction === "reduce" ? -1 : 1)
+    : 0;
   const previous =
     slot === "FE" ? currentFE : slot === "BE" ? currentBE : currentProj;
   const used =
@@ -90,6 +104,7 @@ export function RequestMoreTimeDialog({
 
   const submit = async () => {
     if (!user) return toast.error("Sign in first");
+    if (!validAdjustment) return toast.error("Enter whole hours and minutes between 0 and 59");
     if (additional === 0) return toast.error("Enter a non-zero adjustment");
     if (next < 0) return toast.error("New estimate cannot be negative");
     if (!reason.trim()) return toast.error("Reason is required");
@@ -177,17 +192,55 @@ export function RequestMoreTimeDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs">Adjustment (hours)</Label>
-            <Input
-              type="number"
-              step="0.5"
-              value={hours}
-              onChange={(e) => setHours(e.target.value)}
-              placeholder="e.g. 4 or -2"
-            />
-            <p className="text-[11px] text-dimmer">
-              Use a negative number to reduce the estimate.
-            </p>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-xs">Adjustment</span>
+              <ToggleGroup
+                type="single"
+                value={direction}
+                onValueChange={(value) => {
+                  if (value === "add" || value === "reduce") setDirection(value);
+                }}
+                variant="outline"
+                size="sm"
+                aria-label="Adjustment direction"
+              >
+                <ToggleGroupItem value="add" aria-label="Add time" className="gap-1">
+                  <Plus className="h-3.5 w-3.5" /> Add
+                </ToggleGroupItem>
+                <ToggleGroupItem value="reduce" aria-label="Reduce time" className="gap-1">
+                  <Minus className="h-3.5 w-3.5" /> Reduce
+                </ToggleGroupItem>
+              </ToggleGroup>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor={`${inputId}-hours`} className="text-xs">Hours</Label>
+                <Input
+                  id={`${inputId}-hours`}
+                  type="number"
+                  inputMode="numeric"
+                  min="0"
+                  step="1"
+                  value={hours}
+                  onChange={(e) => setHours(e.target.value)}
+                  placeholder="0"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor={`${inputId}-minutes`} className="text-xs">Minutes</Label>
+                <Input
+                  id={`${inputId}-minutes`}
+                  type="number"
+                  inputMode="numeric"
+                  min="0"
+                  max="59"
+                  step="1"
+                  value={minutes}
+                  onChange={(e) => setMinutes(e.target.value)}
+                  placeholder="0"
+                />
+              </div>
+            </div>
             <div className="flex items-center justify-between text-[11px] text-dim">
               <span>
                 {formatHours(previous)} →{" "}
