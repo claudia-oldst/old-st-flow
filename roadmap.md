@@ -22,3 +22,13 @@
 - [x] Open discussion alerts directly in the ticket Discussion tab; keep normal ticket defaults
 - [x] Test links (9 focused tests passed) and deploy the updated Slack notification function
 - [ ] Signed-in Slack-to-Discussion check — blocked because the external Supabase backend cannot provide a managed test session
+
+# Global ticket labels
+- [ ] Database: labels + ticket_labels, usage lookup, list filter (any selected label), server-side 0hrs/acceptance filters, archive/restore — SQL ready in .lovable/pending/labels-migration.sql, waiting on Supabase reconnection
+- [ ] After migration: add ticket_labels to list realtime + labels embed in fetchTicketById, drop temporary `as any` casts, delete the pending SQL file
+- [x] Labels column in ticket lists (pills, dots on overflow, inline picker/creator)
+- [x] Labels in ticket details header
+- [x] Labels filter group (Tickets, Feedback, Roadmap)
+- [x] Admin Labels tab with in-use warning listing projects
+- [x] Tests for label rules (10 passed; 133 across tickets/sprints/feedback/admin)
+- [ ] Signed-in visual check — SSO-only sign-in, no test session

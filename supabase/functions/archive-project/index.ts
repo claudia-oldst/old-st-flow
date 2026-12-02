@@ -240,6 +240,7 @@ Deno.serve(async (req) => {
       project_epic_summaries: ((payload as any).project_epic_summaries ?? []).length,
       epic_discounts: ((payload as any).epic_discounts ?? []).length,
       ticket_assignees: ((payload as any).ticket_assignees ?? []).length,
+      ticket_labels: ((payload as any).ticket_labels ?? []).length,
       ticket_comments: ((payload as any).ticket_comments ?? []).length,
       ticket_estimate_changes: ((payload as any).ticket_estimate_changes ?? []).length,
       time_logs: logs.length,

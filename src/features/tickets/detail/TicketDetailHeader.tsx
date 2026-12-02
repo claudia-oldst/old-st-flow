@@ -10,6 +10,7 @@ import { StatusBadge } from "@/features/_shared/estimate-ui/StatusBadge";
 import { GithubIssueBadge } from "@/features/github/GithubIssueBadge";
 import { emitOpenTicket } from "@/features/tickets/openTicketEvent";
 import { CopyTicketLinkButton } from "./CopyTicketLinkButton";
+import { TicketLabelsEditor } from "@/features/labels/TicketLabelsEditor";
 
 
 export function TicketDetailHeader({
@@ -136,6 +137,7 @@ export function TicketDetailHeader({
           </div>
         )}
       </SheetTitle>
+      <TicketLabelsEditor ticket={ticket} />
     </SheetHeader>
   );
 }

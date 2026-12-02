@@ -1,16 +1,17 @@
 import { hasPmbaRights } from "@/lib/types";
 import { useState } from "react";
-import { Settings, Users, Layers, GitBranch } from "lucide-react";
+import { Settings, Users, Layers, GitBranch, Tag } from "lucide-react";
 import { useCurrentUser } from "@/store/currentUser";
 import StatusRulesAdmin from "@/features/admin/StatusRulesAdmin";
 import { TeamAdmin } from "@/features/admin/TeamAdmin";
 import { StatusesAdmin } from "@/features/admin/StatusesAdmin";
+import { LabelsAdmin } from "@/features/admin/LabelsAdmin";
 import { cn, PAGE_SHELL } from "@/lib/utils";
 
 export default function Admin() {
   const user = useCurrentUser((s) => s.user);
   const isPMBA = hasPmbaRights(user?.role);
-  const [tab, setTab] = useState<"team" | "statuses" | "rules">("team");
+  const [tab, setTab] = useState<"team" | "statuses" | "rules" | "labels">("team");
   return (
     <div className={cn(PAGE_SHELL, "py-10")}>
       <div className="mb-8">
@@ -32,11 +33,17 @@ export default function Admin() {
             Status rules
           </TabButton>
         )}
+        {isPMBA && (
+          <TabButton active={tab === "labels"} onClick={() => setTab("labels")} icon={<Tag className="h-3.5 w-3.5" />}>
+            Labels
+          </TabButton>
+        )}
       </div>
 
       {tab === "team" && <TeamAdmin />}
       {tab === "statuses" && <StatusesAdmin />}
       {tab === "rules" && isPMBA && <StatusRulesAdmin canEdit={isPMBA} />}
+      {tab === "labels" && isPMBA && <LabelsAdmin />}
     </div>
   );
 }

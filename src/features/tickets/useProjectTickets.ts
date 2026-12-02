@@ -45,6 +45,8 @@ export interface TicketRow {
   github_issue_number: number | null;
   parent: { id: string; formatted_id: string; title?: string } | null;
   assignees: Array<{ user_id: string; slot: "FE" | "BE" | "Project"; member: TeamMember; created_at: string }>;
+  /** Global label ids on this ticket (names/colours come from useLabels). */
+  label_ids?: string[];
 }
 
 export interface FetchResult {
@@ -98,6 +100,9 @@ export function normalizeTicket(raw: any): TicketRow {
     bug_sub_number: raw.bug_sub_number ?? null,
     github_issue_number: raw.github_issue_number ?? null,
     parent: raw.parent ?? null,
+    label_ids: Array.isArray(raw.label_ids)
+      ? (raw.label_ids as string[])
+      : Array.isArray(raw.ticket_labels) ? (raw.ticket_labels as { label_id: string }[]).map((l) => l.label_id) : [],
     assignees: ((raw.assignees ?? []) as any[]).map((a) => ({
       user_id: a.user_id,
       slot: a.slot,

@@ -6,6 +6,7 @@ export type ColumnDisplayPrefs = Partial<Record<ColKey, boolean>>;
 // Columns the user can toggle. `title` is always shown and intentionally omitted.
 export const TOGGLEABLE_COLS: { key: ColKey; label: string }[] = [
   { key: "id", label: "ID" },
+  { key: "labels", label: "Labels" },
   { key: "epic", label: "Epic" },
   { key: "version", label: "Version" },
   { key: "status", label: "Status" },

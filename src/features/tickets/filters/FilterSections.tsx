@@ -5,6 +5,7 @@ import type { TicketFilters } from "./applyFilters";
 import { DISC_OPTS, HEALTH_OPTS, TYPE_OPTS, ZERO_ESTIMATE_OPTS } from "./constants";
 import { FilterRow, FilterSection as FilterSectionPrimitive } from "./FilterPrimitives";
 import type { FilterSection } from "../TicketsFilter";
+import { useLabels } from "@/features/labels/useLabels";
 
 /** The scrollable body of the tickets filter popover. */
 export function FilterSections({
@@ -24,6 +25,7 @@ export function FilterSections({
 }) {
   const { statuses } = useStatuses();
   const { epics } = useProjectEpics(projectId);
+  const { labels } = useLabels();
   return (
     <div className="max-h-[70vh] overflow-y-auto divide-y divide-white/5">
             {sections.includes("type") && (
@@ -165,6 +167,29 @@ export function FilterSections({
               >
                 <FilterRow label="Populated" selected={filters.acceptance?.includes("populated") ?? false} onClick={() => toggle("acceptance", "populated")} />
                 <FilterRow label="None" selected={filters.acceptance?.includes("none") ?? false} onClick={() => toggle("acceptance", "none")} />
+              </FilterSectionPrimitive>
+            )}
+
+            {sections.includes("labels") && (
+              <FilterSectionPrimitive title="Labels" count={filters.labelIds?.length ?? 0}>
+                {labels.length === 0 && (
+                  <div className="px-2 py-1.5 text-[11px] text-dimmer">No labels yet</div>
+                )}
+                {labels.map((l) => (
+                  <FilterRow
+                    key={l.id}
+                    label={`#${l.name}`}
+                    dot={l.color}
+                    selected={filters.labelIds?.includes(l.id) ?? false}
+                    onClick={() => toggle("labelIds", l.id)}
+                  />
+                ))}
+                <FilterRow
+                  label="No labels"
+                  muted
+                  selected={filters.labelIds?.includes("_none") ?? false}
+                  onClick={() => toggle("labelIds", "_none")}
+                />
               </FilterSectionPrimitive>
             )}
 

@@ -15,6 +15,7 @@ export interface Group {
 export type ColKey =
   | "id"
   | "title"
+  | "labels"
   | "epic"
   | "version"
   | "status"
@@ -39,6 +40,7 @@ export interface ColDef {
 export const COLS: Record<ColKey, ColDef> = {
   id: { key: "id", label: "ID", default: 90, min: 70 },
   title: { key: "title", label: "Title", default: 320, min: 160 },
+  labels: { key: "labels", label: "Labels", default: 150, min: 70 },
   epic: { key: "epic", label: "Epic", default: 160, min: 100 },
   version: { key: "version", label: "Version", default: 110, min: 80 },
   status: { key: "status", label: "Status", default: 140, min: 100 },
@@ -65,6 +67,7 @@ export interface SortState {
 export const SORTABLE: Record<ColKey, boolean> = {
   id: true,
   title: true,
+  labels: false,
   epic: true,
   version: true,
   status: true,

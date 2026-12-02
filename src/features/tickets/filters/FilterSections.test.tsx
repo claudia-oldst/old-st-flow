@@ -13,6 +13,10 @@ vi.mock("@/features/epics/useProjectEpics", () => ({
   useProjectEpics: () => ({ epics: [{ id: 7, epic_name: "Onboarding" }] }),
 }));
 
+vi.mock("@/features/labels/useLabels", () => ({
+  useLabels: () => ({ labels: [], byId: new Map() }),
+}));
+
 function renderFilterSections(overrides: Partial<TicketFilters> = {}) {
   const toggle = vi.fn();
   const filters = { ...EMPTY_FILTERS, ...overrides } as TicketFilters;

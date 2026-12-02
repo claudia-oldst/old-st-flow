@@ -1,6 +1,7 @@
 import type { TicketRow } from "@/features/tickets/useProjectTickets";
 import type { DisciplineStatus } from "@/lib/types";
 import { healthRatio } from "@/lib/utils";
+import { labelFilterMatch } from "@/features/labels/labelUtils";
 
 export type HealthColor = "good" | "warn" | "bad";
 export type ZeroEstimateFilter = "FE" | "BE" | "Project";
@@ -20,6 +21,8 @@ export interface TicketFilters {
   sources?: string[];
   /** "populated" | "none" */
   acceptance?: AcceptanceFilter[];
+  /** Global label ids; a ticket matches when it has any of them. "_none" = no labels. */
+  labelIds?: string[];
 }
 
 export type AcceptanceFilter = "populated" | "none";
@@ -59,7 +62,8 @@ export function activeFilterCount(f: TicketFilters): number {
     f.health.length +
     (f.zeroEstimates?.length ?? 0) +
     (f.sources?.length ?? 0) +
-    (f.acceptance?.length ?? 0)
+    (f.acceptance?.length ?? 0) +
+    (f.labelIds?.length ?? 0)
   );
 }
 
@@ -97,6 +101,7 @@ export function applyFilters(tickets: TicketRow[], f: TicketFilters): TicketRow[
     }
     if (f.sources?.length && !f.sources.includes(t.external_source ?? "")) return false;
     if (!acceptanceMatch(t, f.acceptance)) return false;
+    if (!labelFilterMatch(t.label_ids, f.labelIds)) return false;
     if (f.types.length && !f.types.includes(t.ticket_type)) return false;
     if (f.zeroEstimates?.length) {
       const estimates: Record<ZeroEstimateFilter, number> = {

@@ -24,6 +24,7 @@ export function collectUserIds(payload: any): string[] {
   for (const r of payload?.epic_discounts ?? []) push(r.created_by);
   for (const r of payload?.sprint_capacities ?? []) push(r.user_id);
   for (const r of payload?.sprint_tickets ?? []) push(r.assigned_user_id);
+  for (const r of payload?.ticket_labels ?? []) push(r.created_by);
   return [...ids];
 }
 

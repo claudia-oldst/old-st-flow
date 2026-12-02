@@ -90,7 +90,7 @@ export function RoadmapView({ projectId, sprints, isPMBA }: { projectId: string;
         search={v.search} setSearch={v.setSearch} role={null} user={null}
         ai={v.ai} getAiCandidates={() => v.filtered}
         showViewToggle={false} showMineToggle={false} showAddButtons={false} showGroupTimer={false}
-        filterSections={["type", "status", "fe_status", "be_status", "health", "epic", "assignee", "version", "acceptance"]}
+        filterSections={["type", "status", "fe_status", "be_status", "health", "epic", "assignee", "version", "acceptance", "labels"]}
         columnPrefs={colDisplay.prefs} setColumnPrefs={colDisplay.setPrefs} resetColumnPrefs={colDisplay.reset}
         extras={<>
           <RoadmapSprintFilter sprints={v.sorted} previous={v.previous} selected={v.sprintFilter} onChange={v.setSprintFilter} />

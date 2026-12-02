@@ -12,6 +12,7 @@ import { COLS, ColKey } from "./columns";
 import { GithubIssueBadge } from "@/features/github/GithubIssueBadge";
 import type { PoolData } from "./poolData";
 import type { ExtraColumn } from "./extraColumns";
+import { TicketLabelsCell } from "@/features/labels/TicketLabelsCell";
 
 export function TicketsListRow({
   t,
@@ -101,6 +102,8 @@ export function TicketsListRow({
           </span>
         );
       }
+      case "labels":
+        return <TicketLabelsCell ticket={t} />;
       case "epic":
         return (
           <span className="text-xs text-dim truncate block">
@@ -216,7 +219,7 @@ export function TicketsListRow({
         key={`${groupKey}-${t.id}`}
         onClick={() => onOpen(t)}
         className={cn(
-          "cursor-pointer transition hairline-b last:border-b-0",
+          "group/row cursor-pointer transition hairline-b last:border-b-0",
           selected ? "bg-accent/10 hover:bg-accent/15" : "hover:bg-white/[0.02]"
         )}
       >
@@ -242,8 +245,10 @@ export function TicketsListRow({
               key={k}
               className={cn(
                 "px-4 py-3 align-middle overflow-hidden",
+                k === "labels" && "px-2",
                 c.align === "right" && "text-right"
               )}
+              onClick={k === "labels" ? (e) => e.stopPropagation() : undefined}
             >
               {renderCell(k)}
             </td>

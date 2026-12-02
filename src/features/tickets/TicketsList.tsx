@@ -76,7 +76,7 @@ export function TicketsList({
         ? base.filter((c) => c === "title" || columnPrefs[c] !== false)
         : base.filter((c) => !["created_at", "updated_at"].includes(c));
     }
-    const out: ColKey[] = ["id", "title"];
+    const out: ColKey[] = ["id", "title", "labels"];
     if (groupBy !== "epic") out.push("epic");
     if (groupBy !== "version") out.push("version");
     if (groupBy !== "status") out.push("status");
