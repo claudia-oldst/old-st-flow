@@ -6,6 +6,7 @@ export const LINKABLE: LinkType[] = ["Standard", "Bug", "CR", "Feedback"];
 export function canLink(childType: string, parentType: string): boolean {
   if (childType === "Proj" || parentType === "Proj") return false;
   if (childType === "Feedback" || parentType === "Feedback") return true;
+  if (childType === "Bug" && parentType === "Bug") return true;
   return parentType === "Standard" || parentType === "CR";
 }
 
@@ -16,9 +17,7 @@ export function parentTypesFor(childType: string): LinkType[] {
 
 /** Types offered in the "Add child" picker for a ticket of `parentType`. */
 export function childTypesFor(parentType: string): LinkType[] {
-  if (parentType === "Feedback") return LINKABLE;
-  if (parentType === "Standard" || parentType === "CR") return ["Feedback"];
-  return [];
+  return LINKABLE.filter((child) => canLink(child, parentType));
 }
 
 /** Whether a new Bug child can be created under a ticket of `parentType`. */

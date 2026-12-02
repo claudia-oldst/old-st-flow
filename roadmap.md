@@ -44,3 +44,9 @@
 - [x] Show status + Version, conditional estimate rows, and fetch AC only after opening
 - [x] Test lazy loading and estimate rules; preview compilation passes (11 focused tests)
 - [ ] Signed-in Parent/Child and Roadmap verification — user-managed Supabase cannot provide a managed session
+
+# Symmetric parent and child links
+- [x] Use the same rules in both pickers, including ticket creation and Feedback conversion
+- [x] Allow Bug-under-Bug in the database while retaining numbering, loop checks and role permissions
+- [x] 48 focused linking, hover-preview and Feedback-conversion tests pass; applied database rule and safeguards verified; preview compiles
+- [ ] Signed-in parent/child flow — blocked because user-managed Supabase cannot provide a managed test session; do not modify live tickets for testing

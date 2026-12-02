@@ -25,10 +25,35 @@ describe("ticket link rules", () => {
 
 import { canCreateBugChild } from "./linkRules";
 describe("canCreateBugChild", () => {
-  it("allows Standard and CR parents only", () => {
+  it("allows Bug children under Standard, CR, Bug and Feedback", () => {
     expect(canCreateBugChild("Standard")).toBe(true);
     expect(canCreateBugChild("CR")).toBe(true);
-    expect(canCreateBugChild("Bug")).toBe(false);
+    expect(canCreateBugChild("Bug")).toBe(true);
+    expect(canCreateBugChild("Feedback")).toBe(true);
     expect(canCreateBugChild("Proj")).toBe(false);
   });
+});
+
+describe("symmetric parent and child choices", () => {
+  const allTypes = ["Standard", "Bug", "CR", "Feedback", "Proj"];
+  const allowedChildren = {
+    Standard: ["Standard", "Bug", "CR", "Feedback"],
+    CR: ["Standard", "Bug", "CR", "Feedback"],
+    Feedback: ["Standard", "Bug", "CR", "Feedback"],
+    Bug: ["Bug", "Feedback"],
+    Proj: [],
+  };
+
+  it.each(Object.entries(allowedChildren))("%s offers exactly its allowed child types", (parent, children) => {
+    expect(childTypesFor(parent)).toEqual(children);
+  });
+
+  for (const [parent, children] of Object.entries(allowedChildren)) {
+    it.each(allTypes)(`${parent} as parent of %s follows the same rule in both pickers`, (child) => {
+      const expected = children.includes(child);
+      expect(canLink(child, parent)).toBe(expected);
+      expect(parentTypesFor(child).some((type) => type === parent)).toBe(expected);
+      expect(childTypesFor(parent).some((type) => type === child)).toBe(expected);
+    });
+  }
 });

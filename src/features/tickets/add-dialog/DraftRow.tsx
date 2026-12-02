@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/select";
 import { EpicSelect } from "@/features/epics/EpicSelect";
 import { ParentTicketSelect } from "@/features/tickets/ParentTicketSelect";
+import { parentTypesFor } from "@/features/tickets/linkRules";
 import { cn } from "@/lib/utils";
 import type { ProjectMember, TeamMember, TicketType } from "@/lib/types";
 import type { Draft } from "./types";
@@ -131,6 +132,7 @@ export function DraftRow({
             <ParentTicketSelect
               projectId={projectId}
               value={draft.parentTicketId}
+              types={parentTypesFor(draft.type)}
               epicId={draft.epicId}
               size="sm"
               placeholder="Parent ticket (optional)…"
