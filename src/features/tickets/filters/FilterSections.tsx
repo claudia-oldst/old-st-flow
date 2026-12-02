@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useStatuses } from "@/features/statuses/useStatuses";
 import { useProjectEpics } from "@/features/epics/useProjectEpics";
 import { DISCIPLINE_STATUS_LABEL } from "@/lib/types";
@@ -6,6 +7,7 @@ import { DISC_OPTS, HEALTH_OPTS, TYPE_OPTS, ZERO_ESTIMATE_OPTS } from "./constan
 import { FilterRow, FilterSection as FilterSectionPrimitive } from "./FilterPrimitives";
 import type { FilterSection } from "../TicketsFilter";
 import { useLabels } from "@/features/labels/useLabels";
+import { useProjectTickets } from "../useProjectTickets";
 
 /** The scrollable body of the tickets filter popover. */
 export function FilterSections({
@@ -26,6 +28,11 @@ export function FilterSections({
   const { statuses } = useStatuses();
   const { epics } = useProjectEpics(projectId);
   const { labels } = useLabels();
+  const { tickets } = useProjectTickets(sections.includes("labels") ? projectId : undefined);
+  const projectLabels = useMemo(() => {
+    const usedIds = new Set(tickets.flatMap((ticket) => ticket.label_ids ?? []));
+    return labels.filter((label) => usedIds.has(label.id));
+  }, [labels, tickets]);
   return (
     <div className="max-h-[70vh] overflow-y-auto divide-y divide-white/5">
             {sections.includes("type") && (
@@ -172,10 +179,10 @@ export function FilterSections({
 
             {sections.includes("labels") && (
               <FilterSectionPrimitive title="Labels" count={filters.labelIds?.length ?? 0}>
-                {labels.length === 0 && (
+                {projectLabels.length === 0 && (
                   <div className="px-2 py-1.5 text-[11px] text-dimmer">No labels yet</div>
                 )}
-                {labels.map((l) => (
+                {projectLabels.map((l) => (
                   <FilterRow
                     key={l.id}
                     label={`#${l.name}`}

@@ -14,7 +14,16 @@ vi.mock("@/features/epics/useProjectEpics", () => ({
 }));
 
 vi.mock("@/features/labels/useLabels", () => ({
-  useLabels: () => ({ labels: [], byId: new Map() }),
+  useLabels: () => ({ labels: [
+    { id: "used", name: "blocked", color: "coral" },
+    { id: "elsewhere", name: "other-project", color: "gold" },
+  ], byId: new Map() }),
+}));
+
+const projectTickets = vi.hoisted(() => vi.fn());
+vi.mock("../useProjectTickets", () => ({ useProjectTickets: projectTickets }));
+projectTickets.mockImplementation((projectId: string) => ({
+  tickets: projectId === "p1" ? [{ label_ids: ["used"] }, { label_ids: ["used"] }, {}] : [],
 }));
 
 function renderFilterSections(overrides: Partial<TicketFilters> = {}) {
@@ -23,7 +32,7 @@ function renderFilterSections(overrides: Partial<TicketFilters> = {}) {
   renderWithProviders(
     <FilterSections
       projectId="p1"
-      sections={["type", "status", "epic", "version"]}
+      sections={["type", "status", "epic", "version", "labels"]}
       filters={filters}
       toggle={toggle}
       assigneeOptions={[]}
@@ -67,5 +76,24 @@ describe("filter groups", () => {
     expect(groupHeader("Type")).toHaveTextContent("2");
     expect(groupHeader("Epic")).toHaveTextContent("1");
     expect(screen.queryByText("Bug")).not.toBeInTheDocument();
+  });
+
+  it("only offers labels attached to this project's tickets, without duplicates", async () => {
+    const { toggle } = renderFilterSections();
+    await userEvent.click(groupHeader("Labels"));
+
+    expect(projectTickets).toHaveBeenCalledWith("p1");
+    expect(screen.getAllByRole("button", { name: "#blocked" })).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "#other-project" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "#blocked" }));
+    expect(toggle).toHaveBeenCalledWith("labelIds", "used");
+  });
+
+  it("keeps the no-labels filter available when the project has no used labels", async () => {
+    projectTickets.mockReturnValueOnce({ tickets: [] });
+    renderFilterSections();
+    await userEvent.click(groupHeader("Labels"));
+    expect(screen.queryByRole("button", { name: "#blocked" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "No labels" })).toBeInTheDocument();
   });
 });
