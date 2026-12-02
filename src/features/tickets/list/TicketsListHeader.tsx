@@ -30,10 +30,16 @@ export function TicketsListHeader({
     <thead className="text-left text-xs text-dimmer uppercase tracking-wider">
       <tr className="hairline-b">
         {selectionEnabled && (() => {
-          const allChecked = ids.length > 0 && ids.every((id) => selectedIds!.has(id));
-          const someChecked = !allChecked && ids.some((id) => selectedIds!.has(id));
+          const allChecked = ids.length > 0 && ids.every((id) => selectedIds?.has(id));
+          const someChecked = !allChecked && ids.some((id) => selectedIds?.has(id));
           return (
-            <th className="pl-4 pr-1 py-2.5 font-normal">
+            <th
+              className="px-4 py-2.5 font-normal cursor-pointer hover:bg-accent/10"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleSelectAll?.(ids, !allChecked);
+              }}
+            >
               <input
                 type="checkbox"
                 aria-label="Select all in group"
@@ -46,7 +52,7 @@ export function TicketsListHeader({
                   onToggleSelectAll?.(ids, e.target.checked);
                 }}
                 onClick={(e) => e.stopPropagation()}
-                className="h-3.5 w-3.5 rounded border-white/20 bg-transparent accent-accent cursor-pointer"
+                className="h-4 w-4 rounded border-border bg-transparent accent-accent cursor-pointer align-middle"
               />
             </th>
           );

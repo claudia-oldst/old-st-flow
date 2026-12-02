@@ -231,7 +231,13 @@ export function TicketsListRow({
         )}
       >
         {selectionEnabled && (
-          <td className="pl-4 pr-1 align-middle">
+          <td
+            className="px-4 align-middle cursor-pointer hover:bg-accent/10"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleSelect?.(t.id, e.shiftKey);
+            }}
+          >
             <input
               type="checkbox"
               aria-label={`Select ticket ${t.formatted_id}`}
@@ -241,7 +247,7 @@ export function TicketsListRow({
                 e.stopPropagation();
                 onToggleSelect?.(t.id, e.shiftKey);
               }}
-              className="h-3.5 w-3.5 rounded border-white/20 bg-transparent accent-accent cursor-pointer"
+              className="h-4 w-4 rounded border-border bg-transparent accent-accent cursor-pointer align-middle"
             />
           </td>
         )}

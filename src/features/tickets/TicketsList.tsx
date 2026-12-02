@@ -168,7 +168,7 @@ export function TicketsList({
                     style={{ width: Math.max(totalWidth + (extraColumns ?? []).reduce((n, c) => n + c.width, 0), 0), minWidth: "100%" }}
                   >
                     <colgroup>
-                      {selectionEnabled && <col style={{ width: 36 }} />}
+                      {selectionEnabled && <col style={{ width: 48 }} />}
                       {visibleCols.map((k) => (
                         <col key={k} style={{ width: widthFor(k) }} />
                       ))}
