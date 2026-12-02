@@ -3,6 +3,7 @@ import type { DisciplineStatus } from "@/lib/types";
 import { healthRatio } from "@/lib/utils";
 
 export type HealthColor = "good" | "warn" | "bad";
+export type ZeroEstimateFilter = "FE" | "BE" | "Project";
 
 export interface TicketFilters {
   epicIds: string[];
@@ -13,6 +14,8 @@ export interface TicketFilters {
   assigneeIds: string[];
   types: string[];
   health: HealthColor[];
+  /** Every selected discipline must have a current estimate of exactly zero. */
+  zeroEstimates?: ZeroEstimateFilter[];
   /** External origin, e.g. "thalamus" for converted Thalamus feedback. */
   sources?: string[];
   /** "populated" | "none" */
@@ -41,6 +44,7 @@ export const EMPTY_FILTERS: TicketFilters = {
   assigneeIds: [],
   types: [],
   health: [],
+  zeroEstimates: [],
 };
 
 export function activeFilterCount(f: TicketFilters): number {
@@ -53,6 +57,7 @@ export function activeFilterCount(f: TicketFilters): number {
     f.assigneeIds.length +
     f.types.length +
     f.health.length +
+    (f.zeroEstimates?.length ?? 0) +
     (f.sources?.length ?? 0) +
     (f.acceptance?.length ?? 0)
   );
@@ -93,6 +98,14 @@ export function applyFilters(tickets: TicketRow[], f: TicketFilters): TicketRow[
     if (f.sources?.length && !f.sources.includes(t.external_source ?? "")) return false;
     if (!acceptanceMatch(t, f.acceptance)) return false;
     if (f.types.length && !f.types.includes(t.ticket_type)) return false;
+    if (f.zeroEstimates?.length) {
+      const estimates: Record<ZeroEstimateFilter, number> = {
+        FE: t.current_fe_estimate,
+        BE: t.current_be_estimate,
+        Project: t.current_project_estimate,
+      };
+      if (!f.zeroEstimates.every((discipline) => estimates[discipline] === 0)) return false;
+    }
     if (f.health.length) {
       const candidates: HealthColor[] = [];
       const hasFE = t.assignees.some((a) => a.slot === "FE");

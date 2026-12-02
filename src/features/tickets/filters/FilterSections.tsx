@@ -2,7 +2,7 @@ import { useStatuses } from "@/features/statuses/useStatuses";
 import { useProjectEpics } from "@/features/epics/useProjectEpics";
 import { DISCIPLINE_STATUS_LABEL } from "@/lib/types";
 import type { TicketFilters } from "./applyFilters";
-import { DISC_OPTS, HEALTH_OPTS, TYPE_OPTS } from "./constants";
+import { DISC_OPTS, HEALTH_OPTS, TYPE_OPTS, ZERO_ESTIMATE_OPTS } from "./constants";
 import { FilterRow, FilterSection as FilterSectionPrimitive } from "./FilterPrimitives";
 import type { FilterSection } from "../TicketsFilter";
 
@@ -86,7 +86,15 @@ export function FilterSections({
             )}
 
             {sections.includes("health") && (
-              <FilterSectionPrimitive title="Estimate vs actual" count={filters.health.length}>
+              <FilterSectionPrimitive title="Estimates" count={filters.health.length + (filters.zeroEstimates?.length ?? 0)}>
+                {ZERO_ESTIMATE_OPTS.map((option) => (
+                  <FilterRow
+                    key={option.value}
+                    label={option.label}
+                    selected={filters.zeroEstimates?.includes(option.value) ?? false}
+                    onClick={() => toggle("zeroEstimates", option.value)}
+                  />
+                ))}
                 {HEALTH_OPTS.map((h) => (
                   <FilterRow
                     key={h.value}
