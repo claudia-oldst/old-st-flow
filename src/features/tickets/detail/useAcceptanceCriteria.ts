@@ -9,9 +9,10 @@ export async function fetchAcceptanceCriteria(ticketId: string, signal?: AbortSi
   return data.acceptance_criteria;
 }
 
-export function useAcceptanceCriteria(ticketId: string | undefined, enabled: boolean) {
+export function useAcceptanceCriteria(ticketId: string | undefined, enabled: boolean, staleTime = 0) {
   return useQuery({
     queryKey: ["ticketAC", ticketId],
+    staleTime,
     enabled: !!ticketId && enabled,
     queryFn: ({ signal }) => {
       if (!ticketId) throw new Error("Ticket is required");

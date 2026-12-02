@@ -109,6 +109,7 @@ export function RoadmapView({ projectId, sprints, isPMBA }: { projectId: string;
           onToggleSelect={(id) => setSelected([id], !selected.has(id))}
           onToggleSelectAll={setSelected}
           extraColumns={columns}
+          ticketHoverPreview
         />
       )}
       <BulkActionsBar projectId={projectId} selectedIds={[...selected]} canEdit={isPMBA} canEditStatus

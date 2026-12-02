@@ -13,10 +13,9 @@ import {
 } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
-import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { useStatuses } from "@/features/statuses/useStatuses";
 import { ParentOptionRow, type ParentRowInfo } from "./ParentOptionRow";
-import { ParentTicketPreview } from "./ParentTicketPreview";
+import { TicketHoverPreview } from "./TicketHoverPreview";
 
 export interface ParentTicketOption {
   id: string;
@@ -197,8 +196,7 @@ export function ParentTicketSelect({
               <CommandEmpty>No tickets found.</CommandEmpty>
               <CommandGroup>
                 {shown.map((opt) => (
-                  <HoverCard key={opt.id} openDelay={300} closeDelay={50}>
-                    <HoverCardTrigger asChild>
+                  <TicketHoverPreview key={opt.id} id={opt.id} info={infoOf(opt)}>
                       <CommandItem
                         value={opt.id}
                         keywords={[opt.formatted_id, opt.title, infoOf(opt).epicName ?? "No Epic"]}
@@ -210,11 +208,7 @@ export function ParentTicketSelect({
                       >
                         <ParentOptionRow info={infoOf(opt)} selected={value === opt.id} />
                       </CommandItem>
-                    </HoverCardTrigger>
-                    <HoverCardContent side="right" align="start" sideOffset={8} className="w-80 p-0 max-h-[400px] overflow-y-auto">
-                      <ParentTicketPreview id={opt.id} info={infoOf(opt)} />
-                    </HoverCardContent>
-                  </HoverCard>
+                  </TicketHoverPreview>
                 ))}
               </CommandGroup>
             </CommandList>

@@ -13,6 +13,7 @@ import { usePersistentState } from "@/hooks/usePersistentState";
 import type { TicketRow } from "@/features/tickets/useProjectTickets";
 import type { Status } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { TicketHoverPreview } from "../TicketHoverPreview";
 
 interface Rel {
   id: string;
@@ -82,16 +83,22 @@ export function RelatedTickets({
   };
 
   const row = (r: Rel) => (
-    <button
-      key={r.id}
+    <TicketHoverPreview key={r.id} id={r.id} info={{
+      formatted_id: r.formatted_id, title: r.title, ticket_type: "", epicName: null,
+      statusName: statuses.find((s) => s.id === r.status_id)?.name ?? null,
+      statusColor: statuses.find((s) => s.id === r.status_id)?.color ?? null,
+    }}>
+    <Button
       type="button"
+      variant="ghost"
       onClick={() => emitOpenTicket(r.id)}
-      className="w-full flex items-center gap-3 px-2 py-1.5 rounded-md text-left text-sm hover:bg-surface-2 transition"
+      className="w-full justify-start gap-3 px-2 py-1.5 h-auto text-left text-sm font-normal"
     >
       <span className="font-mono text-xs text-dimmer shrink-0">{r.formatted_id}</span>
       <span className="flex-1 truncate">{r.title}</span>
       {pill(r.status_id)}
-    </button>
+    </Button>
+    </TicketHoverPreview>
   );
 
   const setParent = async (id: string | null) => {

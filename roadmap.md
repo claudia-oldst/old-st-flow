@@ -38,3 +38,9 @@
 - [x] Collapsed discipline (remembered) and Set to menus using existing sprint rules
 - [x] Permission/action tests and preview compilation (31 focused tests passed)
 - [ ] Signed-in Roadmap verification — external Supabase cannot provide a managed session
+
+# Shared ticket hover preview
+- [x] Share preview across parent/child pickers, related ticket rows and Sprint Roadmap
+- [x] Show status + Version, conditional estimate rows, and fetch AC only after opening
+- [x] Test lazy loading and estimate rules; preview compilation passes (11 focused tests)
+- [ ] Signed-in Parent/Child and Roadmap verification — user-managed Supabase cannot provide a managed session

@@ -13,6 +13,7 @@ import { GithubIssueBadge } from "@/features/github/GithubIssueBadge";
 import type { PoolData } from "./poolData";
 import type { ExtraColumn } from "./extraColumns";
 import { TicketLabelsCell } from "@/features/labels/TicketLabelsCell";
+import { TicketHoverPreview } from "../TicketHoverPreview";
 
 export function TicketsListRow({
   t,
@@ -28,7 +29,9 @@ export function TicketsListRow({
   poolData,
   action,
   extra,
+  ticketHoverPreview = false,
 }: {
+  ticketHoverPreview?: boolean;
   t: TicketRow;
   visibleCols: ColKey[];
   selectionEnabled: boolean;
@@ -78,7 +81,11 @@ export function TicketsListRow({
         };
         return (
           <span className="group/title flex items-center gap-2 min-w-0">
-            <Tooltip>
+            {ticketHoverPreview ? <TicketHoverPreview id={t.id} ticket={t} side="top" info={{
+              formatted_id: t.formatted_id, title: t.title, ticket_type: t.ticket_type, epicName: t.epic_name,
+              statusName: statuses.find((s) => s.id === t.status_id)?.name ?? null,
+              statusColor: statuses.find((s) => s.id === t.status_id)?.color ?? null,
+            }}><span tabIndex={0} className="truncate block flex-1 min-w-0">{displayTitle(t.title, t.ticket_type)}</span></TicketHoverPreview> : <Tooltip>
               <TooltipTrigger asChild>
                 <span className="truncate block flex-1 min-w-0">
                   {displayTitle(t.title, t.ticket_type)}
@@ -87,7 +94,7 @@ export function TicketsListRow({
               <TooltipContent side="top" align="start" className="max-w-md">
                 <p className="text-sm">{t.title}</p>
               </TooltipContent>
-            </Tooltip>
+            </Tooltip>}
             {canQuickStart && (
               <button
                 type="button"
@@ -232,7 +239,7 @@ export function TicketsListRow({
               onChange={() => {}}
               onClick={(e) => {
                 e.stopPropagation();
-                onToggleSelect!(t.id, (e as unknown as React.MouseEvent).shiftKey);
+                onToggleSelect?.(t.id, e.shiftKey);
               }}
               className="h-3.5 w-3.5 rounded border-white/20 bg-transparent accent-accent cursor-pointer"
             />

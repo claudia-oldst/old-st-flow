@@ -38,7 +38,9 @@ export function TicketsList({
   rowAction,
   loadingMore = false,
   extraColumns,
+  ticketHoverPreview = false,
 }: {
+  ticketHoverPreview?: boolean;
   loadingMore?: boolean;
   tickets: TicketRow[];
   groupBy: GroupBy;
@@ -192,7 +194,7 @@ export function TicketsList({
                           t={t}
                           visibleCols={visibleCols}
                           selectionEnabled={selectionEnabled}
-                          selected={selectionEnabled && selectedIds!.has(t.id)}
+                          selected={selectionEnabled && !!selectedIds?.has(t.id)}
                           onOpen={onOpen}
                           onToggleSelect={onToggleSelect}
                           showQuickStart={showQuickStart}
@@ -202,6 +204,7 @@ export function TicketsList({
                           poolData={poolData}
                           action={rowAction?.(t)}
                           extra={extraColumns}
+                          ticketHoverPreview={ticketHoverPreview}
                         />
 
                       ))}

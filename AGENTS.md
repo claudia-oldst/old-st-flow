@@ -23,3 +23,4 @@
 - Labels are global (`labels`) and linked through `ticket_labels`, never a column on `tickets`; ticket rows carry only `label_ids` and names/colours come from `useLabels` (`src/features/labels/`) — why: label edits must not bump ticket `updated_at`/GitHub sync, and Admin renames show everywhere instantly.
 - `get_label_usage` counts Feedback tickets too — why: it's a "where is this used" check before edit/delete, not a report.
 - Tickets, Feedback and Roadmap use `BulkActionsBar`; optional shared sprint controls delegate to Roadmap cell rules, and callers provide existing edit/status rights — why: one action bar without duplicating mutations or broadening permissions.
+- Parent/child pickers, related ticket rows and Roadmap titles share `TicketHoverPreview`; mount its queries only after opening and reuse the `ticketAC` cache — why: identical previews without enlarging initial ticket payloads.
