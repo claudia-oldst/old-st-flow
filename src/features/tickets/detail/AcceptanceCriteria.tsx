@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Sparkles, Edit3, Copy } from "lucide-react";
+import { Sparkles, Edit3, Copy, Check, Info } from "lucide-react";
 import type { ProjectRole } from "@/lib/types";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -110,6 +110,7 @@ export function AcceptanceCriteria({
   };
 
   const hasContent = !!(localValue && localValue.trim());
+  const [criteriaCopied, setCriteriaCopied] = useState(false);
 
   const copyAiPrompt = async () => {
     const roleStr = role ?? "team member";
@@ -134,6 +135,17 @@ Ticket: ${ticketTitle}${epicLine}
     }
   };
 
+  const copyCriteria = async () => {
+    try {
+      await navigator.clipboard.writeText(localValue ?? "");
+      setCriteriaCopied(true);
+      window.setTimeout(() => setCriteriaCopied(false), 1500);
+      toast.success("Acceptance criteria copied");
+    } catch {
+      toast.error("Could not copy to clipboard");
+    }
+  };
+
   const copyButton = (
     <Button
       variant="ghost"
@@ -141,8 +153,9 @@ Ticket: ${ticketTitle}${epicLine}
       onClick={copyAiPrompt}
       className="h-7 w-7"
       title="Copy AI prompt for NotebookLM / ChatGPT"
+      aria-label="Copy AI prompt for NotebookLM / ChatGPT"
     >
-      <Copy className="h-3 w-3" />
+      <Info className="h-3.5 w-3.5" />
     </Button>
   );
 
@@ -187,7 +200,17 @@ Ticket: ${ticketTitle}${epicLine}
         </div>
 
         {hasContent ? (
-          <div className="rounded-lg bg-white/[0.02] hairline p-4">
+          <div className="relative rounded-lg bg-white/[0.02] hairline p-4 pr-12">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={copyCriteria}
+              className="absolute right-2 top-2 h-7 w-7"
+              title="Copy acceptance criteria"
+              aria-label="Copy acceptance criteria"
+            >
+              {criteriaCopied ? <Check className="h-3.5 w-3.5 text-health-good" /> : <Copy className="h-3.5 w-3.5" />}
+            </Button>
             <MarkdownView source={localValue ?? ""} />
           </div>
         ) : (
