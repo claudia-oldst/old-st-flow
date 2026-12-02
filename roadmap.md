@@ -32,3 +32,9 @@
 - [x] Admin Labels tab with in-use warning listing projects
 - [x] Tests for label rules (10 passed; 133 across tickets/sprints/feedback/admin)
 - [ ] Signed-in visual check — SSO-only sign-in, no test session
+
+# Merged Roadmap bulk selection
+- [x] Reuse Tickets bulk bar with Assign, Status, FE, BE and Epic; preserve role rights
+- [x] Collapsed discipline (remembered) and Set to menus using existing sprint rules
+- [x] Permission/action tests and preview compilation (31 focused tests passed)
+- [ ] Signed-in Roadmap verification — external Supabase cannot provide a managed session

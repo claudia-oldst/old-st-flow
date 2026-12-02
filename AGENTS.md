@@ -22,3 +22,4 @@
 - Shared estimate filters retain the `health` section key and keep zero-estimate selections optional in `TicketFilters` — why: existing callers and saved filters stay compatible with the combined Estimates group.
 - Labels are global (`labels`) and linked through `ticket_labels`, never a column on `tickets`; ticket rows carry only `label_ids` and names/colours come from `useLabels` (`src/features/labels/`) — why: label edits must not bump ticket `updated_at`/GitHub sync, and Admin renames show everywhere instantly.
 - `get_label_usage` counts Feedback tickets too — why: it's a "where is this used" check before edit/delete, not a report.
+- Tickets, Feedback and Roadmap use `BulkActionsBar`; optional shared sprint controls delegate to Roadmap cell rules, and callers provide existing edit/status rights — why: one action bar without duplicating mutations or broadening permissions.

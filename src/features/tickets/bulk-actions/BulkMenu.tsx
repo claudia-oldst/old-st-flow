@@ -1,5 +1,6 @@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { LucideIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 interface Props {
   icon: LucideIcon;
@@ -24,12 +25,12 @@ export function BulkMenu({
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <button
+        <Button variant="ghost" size="sm"
           disabled={disabled}
-          className="px-3 py-1.5 rounded-lg text-xs hover:bg-white/5 transition inline-flex items-center gap-1.5 text-dim hover:text-foreground"
+          className="h-8 px-3 text-xs gap-1.5 text-dim"
         >
           <Icon className="h-3.5 w-3.5" /> {label}
-        </button>
+        </Button>
       </PopoverTrigger>
       <PopoverContent className={`${width} p-1`} align={align} side="top">
         <div className="text-[10px] uppercase tracking-wider text-dimmer px-2 py-1.5">
@@ -50,11 +51,11 @@ export function BulkMenuRow({
   children: React.ReactNode;
 }) {
   return (
-    <button
+    <Button variant="ghost"
       onClick={onClick}
-      className="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-sm hover:bg-white/5 text-left"
+      className="w-full h-auto justify-start gap-2 px-2 py-1.5 text-sm text-left font-normal"
     >
       {children}
-    </button>
+    </Button>
   );
 }

@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState } from "react";
 import type { TicketRow } from "@/features/tickets/useProjectTickets";
 import { TicketDetailSheet } from "@/features/tickets/TicketDetailSheet";
-import { BulkAssignDialog } from "@/features/tickets/BulkAssignDialog";
+import { BulkActionsBar } from "@/features/tickets/BulkActionsBar";
+import type { BulkDisc } from "@/features/_shared/SprintBulkControls";
 import type { Sprint, SprintDiscipline } from "../types";
 import { useRoadmapData } from "./useRoadmapData";
 import { useRoadmapView } from "./useRoadmapView";
@@ -15,7 +16,6 @@ import { ProjectTicketsToolbar } from "@/features/tickets/project-tickets/Projec
 import { useColumnDisplayPrefs } from "@/features/tickets/useColumnDisplayPrefs";
 import { TicketsList } from "@/features/tickets/TicketsList";
 import { sprintColumns } from "./sprintColumns";
-import { RoadmapBulkBar, type BulkDisc } from "./RoadmapBulkBar";
 
 const WORD: Record<CellState, string> = { none: "removed from", planned: "planned into", committed: "committed to" };
 
@@ -26,7 +26,6 @@ export function RoadmapView({ projectId, sprints, isPMBA }: { projectId: string;
   const closed = useClosedSprintConfirm();
   const [selected, setSel] = useState<Set<string>>(new Set());
   const [openId, setOpenId] = useState<string | null>(null);
-  const [bulkAssign, setBulkAssign] = useState(false);
   const byNum = useMemo(() => new Map(v.sorted.map((s) => [s.id, s.sprint_number])), [v.sorted]);
 
   const planFor = useCallback((t: TicketRow, s: SprintLite, disc: SprintDiscipline, to: CellState): TicketPlan => ({
@@ -49,6 +48,7 @@ export function RoadmapView({ projectId, sprints, isPMBA }: { projectId: string;
   }, [apply, planFor, closed, d.today, d.plannedByTicket, byNum]);
 
   const onBulk = async (bd: BulkDisc, to: CellState) => {
+    if (!isPMBA) return;
     const s = v.working;
     if (!s) return;
     if (isClosed(s, d.today) && !(await closed.ask(s))) return;
@@ -111,12 +111,10 @@ export function RoadmapView({ projectId, sprints, isPMBA }: { projectId: string;
           extraColumns={columns}
         />
       )}
-      {isPMBA && (
-        <RoadmapBulkBar count={selected.size} sprintNumber={v.working?.sprint_number} onSet={onBulk} onAssign={() => setBulkAssign(true)} onClear={() => setSel(new Set())} />
-      )}
+      <BulkActionsBar projectId={projectId} selectedIds={[...selected]} canEdit={isPMBA} canEditStatus
+        roadmap={{ sprintNumber: v.working?.sprint_number, onSet: onBulk }} onClear={() => setSel(new Set())} />
       {closed.dialog}
       <TicketDetailSheet open={!!openTicket} onOpenChange={(o) => !o && setOpenId(null)} ticket={openTicket} projectId={projectId} />
-      <BulkAssignDialog open={bulkAssign} onOpenChange={setBulkAssign} projectId={projectId} ticketIds={[...selected]} onSaved={() => {}} />
     </div>
   );
 }
