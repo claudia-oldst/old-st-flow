@@ -26,6 +26,11 @@ export function ForecastingCalendar({ projectId, sprints, isPMBA, onOpenSprint }
     () => members.filter((m) => memberDisciplines(m.role).length > 0),
     [members],
   );
+  // Newest sprint first so the latest block is at the top.
+  const newestFirst = useMemo(
+    () => [...sprints].sort((a, b) => b.sprint_number - a.sprint_number),
+    [sprints],
+  );
 
   const appendNext = async () => {
     const last = [...sprints].sort((a, b) => b.sprint_number - a.sprint_number)[0];
@@ -86,7 +91,14 @@ export function ForecastingCalendar({ projectId, sprints, isPMBA, onOpenSprint }
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        {sprints.map((s) => (
+        {isPMBA && (
+          <div className="flex justify-end pb-1">
+            <Button onClick={appendNext} size="sm" variant="outline">
+              <Plus className="h-3.5 w-3.5 mr-1" /> Append next sprint block
+            </Button>
+          </div>
+        )}
+        {newestFirst.map((s) => (
           <SprintBlockRow
             key={s.id}
             sprint={s}
@@ -98,13 +110,6 @@ export function ForecastingCalendar({ projectId, sprints, isPMBA, onOpenSprint }
             isPMBA={isPMBA}
           />
         ))}
-        {isPMBA && (
-          <div className="flex justify-end pt-1">
-            <Button onClick={appendNext} size="sm" variant="outline">
-              <Plus className="h-3.5 w-3.5 mr-1" /> Append next sprint block
-            </Button>
-          </div>
-        )}
       </div>
 
     </div>
