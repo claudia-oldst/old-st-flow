@@ -20,6 +20,7 @@ import { BulkEpicPopover, BulkVersionPopover } from "./bulk-actions/BulkEpicVers
 import { useBulkTicketActions } from "./bulk-actions/useBulkTicketActions";
 import { SprintBulkControls, type SprintBulkOptions } from "@/features/_shared/SprintBulkControls";
 import { Button } from "@/components/ui/button";
+import { BulkLabelPopover } from "@/features/labels/BulkLabelPopover";
 
 const DISC_OPTS: DisciplineStatus[] = ["todo", "in_progress", "for_integration", "done"];
 
@@ -146,6 +147,8 @@ export function BulkActionsBar({
               </BulkMenu>}
             </>
           )}
+
+          <BulkLabelPopover projectId={projectId} ticketIds={selectedIds} disabled={busy} />
 
           {canEdit && (
             <>

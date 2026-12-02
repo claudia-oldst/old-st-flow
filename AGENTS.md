@@ -26,3 +26,4 @@
 - Parent/child pickers, related ticket rows and Roadmap titles share `TicketHoverPreview`; mount its queries only after opening and reuse the `ticketAC` cache — why: identical previews without enlarging initial ticket payloads.
 - All parent/child picker types, including creation and Feedback conversion, derive from `linkRules.canLink` and mirror `enforce_bug_parent` — why: selecting a child is the inverse of selecting its parent, not a separate restriction.
 - Bulk assignment diffs preserve partial coverage unless explicitly changed; partial toggles cycle all, none, original — why: adding one person must not spread untouched assignees to other tickets.
+- Bulk labels reuse `LabelSelectPopover`, load selected-ticket links only on opening, and mutate only the chosen label — why: all signed-in label users retain inline creation and untouched partial labels never spread across tickets.

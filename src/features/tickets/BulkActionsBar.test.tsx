@@ -7,6 +7,7 @@ vi.mock("./bulk-actions/useBulkTicketActions", () => ({ useBulkTicketActions: ()
 vi.mock("@/features/statuses/useStatuses", () => ({ useStatuses: () => ({ statuses: [{ id: "review", name: "Review", color: "" }] }) }));
 vi.mock("@/features/epics/useProjectEpics", () => ({ useProjectEpics: () => ({ epics: [{ id: 7, epic_name: "Checkout" }] }) }));
 vi.mock("@/features/tickets/BulkAssignDialog", () => ({ BulkAssignDialog: () => null }));
+vi.mock("@/features/labels/BulkLabelPopover", () => ({ BulkLabelPopover: () => null }));
 import { BulkActionsBar } from "./BulkActionsBar";
 
 describe("merged Roadmap bulk action rights", () => {

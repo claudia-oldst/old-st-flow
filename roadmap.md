@@ -24,6 +24,8 @@
 - [ ] Signed-in Slack-to-Discussion check — blocked because the external Supabase backend cannot provide a managed test session
 
 # Global ticket labels
+- [x] Add the shared bulk Label picker with search/create, partial coverage, and changes-only saving; focused tests pass
+- [ ] Signed-in bulk Label save — no managed SSO session; live tickets must not be modified for testing
 - [x] Database: labels + ticket_labels, usage lookup, list filter (any selected label), server-side 0hrs/acceptance filters, archive/restore
 - [x] Live label updates in lists, labels on directly opened tickets, typed queries
 - [x] Labels column in ticket lists (pills, dots on overflow, inline picker/creator)

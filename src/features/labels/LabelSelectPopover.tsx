@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { ArrowLeft, Check, Plus } from "lucide-react";
+import { ArrowLeft, Check, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -15,11 +15,16 @@ import { LABEL_NAME_MAX, nextLabelColor, normalizeLabelName, sameLabelName } fro
  * Search, tick or create global labels — same feel as the epic picker, but
  * multi-select: the popover stays open so several labels can be toggled.
  */
-export function LabelSelectPopover({ selectedIds, onToggle, children, align = "start" }: {
+export function LabelSelectPopover({ selectedIds, onToggle, children, align = "start", partialIds = [], disabled = false, onOpenChange, side, statusMessage }: {
   selectedIds: string[];
   onToggle: (labelId: string, on: boolean) => void | Promise<void>;
   children: ReactNode;
   align?: "start" | "center" | "end";
+  partialIds?: string[];
+  disabled?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  side?: "top" | "bottom";
+  statusMessage?: string;
 }) {
   const { labels, createLabel } = useLabels();
   const [open, setOpen] = useState(false);
@@ -49,11 +54,12 @@ export function LabelSelectPopover({ selectedIds, onToggle, children, align = "s
   };
 
   return (
-    <Popover open={open} onOpenChange={(o) => { setOpen(o); if (!o) reset(); }}>
+    <Popover open={open} onOpenChange={(o) => { setOpen(o); onOpenChange?.(o); if (!o) reset(); }}>
       <PopoverTrigger asChild onClick={(e) => e.stopPropagation()}>{children}</PopoverTrigger>
       <PopoverContent
         className="p-0 w-[250px]"
         align={align}
+        side={side}
         // Portalled content still bubbles React events to the ticket row.
         onClick={(e) => e.stopPropagation()}
       >
@@ -74,7 +80,7 @@ export function LabelSelectPopover({ selectedIds, onToggle, children, align = "s
             <button
               type="button"
               onClick={create}
-              disabled={saving}
+              disabled={saving || disabled}
               className="w-full h-7 rounded-md bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 disabled:opacity-60 transition"
             >
               {saving ? "Creating…" : "Create label"}
@@ -90,16 +96,20 @@ export function LabelSelectPopover({ selectedIds, onToggle, children, align = "s
               onValueChange={setSearch}
             />
             <CommandList>
+              {statusMessage && <div role="status" className="px-3 py-2 text-xs text-dimmer">{statusMessage}</div>}
               <CommandEmpty>{labels.length ? "No matching labels." : "No labels yet."}</CommandEmpty>
               {labels.length > 0 && (
                 <CommandGroup heading="Labels">
                   {labels.map((l) => {
                     const on = selected.has(l.id);
+                    const partial = partialIds.includes(l.id);
+                    const Indicator = partial ? Minus : Check;
                     return (
-                      <CommandItem key={l.id} value={`${l.name} ${l.id}`} onSelect={() => onToggle(l.id, !on)}>
-                        <Check className={cn("mr-2 h-3.5 w-3.5 shrink-0", on ? "opacity-100" : "opacity-0")} />
+                      <CommandItem key={l.id} disabled={disabled || saving} value={`${l.name} ${l.id}`} onSelect={() => onToggle(l.id, !on)}>
+                        <Indicator className={cn("mr-2 h-3.5 w-3.5 shrink-0", on || partial ? "opacity-100" : "opacity-0")} />
                         <LabelDot color={l.color} className="mr-2" />
                         <span className="truncate">#{l.name}</span>
+                        {partial && <span className="ml-auto text-[10px] text-dimmer">Some tickets</span>}
                       </CommandItem>
                     );
                   })}
@@ -110,6 +120,7 @@ export function LabelSelectPopover({ selectedIds, onToggle, children, align = "s
                   <CommandSeparator />
                   <CommandGroup>
                     <CommandItem
+                      disabled={disabled || saving}
                       value={`__create_${name}`}
                       onSelect={() => setDraft({ name, color: nextLabelColor(usedColors) })}
                     >
