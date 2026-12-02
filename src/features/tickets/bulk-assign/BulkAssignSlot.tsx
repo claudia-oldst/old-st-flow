@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import { MemberAvatar } from "@/components/MemberAvatar";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { filterMembers } from "../assign/memberSearch";
 import type { ProjectMember, TeamMember } from "@/lib/types";
@@ -19,7 +20,7 @@ export function BulkAssignSlot({ label, members, selected, partial, onToggle, qu
     <div>
       <div className="text-xs uppercase tracking-wider text-dimmer mb-2">{label}</div>
       {members.length === 0 ? (
-        <div className="text-sm text-dim p-3 rounded-lg bg-white/5 hairline">
+        <div className="text-sm text-dim p-3 rounded-lg bg-surface-2 hairline">
           No eligible project members.
         </div>
       ) : shown.length === 0 ? (
@@ -30,20 +31,23 @@ export function BulkAssignSlot({ label, members, selected, partial, onToggle, qu
             const active = selected.has(m.user_id);
             const isPartial = active && !!partial?.has(m.user_id);
             return (
-              <button
+              <Button
+                type="button"
+                variant="ghost"
                 key={m.user_id}
+                aria-pressed={isPartial ? "mixed" : active}
                 onClick={() => onToggle(m.user_id)}
                 className={cn(
-                  "inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full text-sm transition relative",
+                  "inline-flex h-auto items-center gap-2 px-2.5 py-1.5 rounded-full text-sm transition relative",
                   active
                     ? isPartial
                       ? "bg-primary/20 text-foreground ring-1 ring-primary/60"
-                      : "bg-foreground text-background"
-                    : "bg-white/5 hairline text-dim hover:text-foreground hover:bg-white/10 opacity-70"
+                      : "bg-foreground text-background hover:bg-foreground/90 hover:text-background"
+                    : "bg-surface-2 hairline text-dim hover:text-foreground hover:bg-muted opacity-70"
                 )}
                 title={
                   isPartial
-                    ? "Assigned to some of the selected tickets — click to remove from all"
+                    ? "Assigned to some of the selected tickets — click to assign to all"
                     : active
                     ? "Assigned — click to remove"
                     : "Not assigned — click to assign"
@@ -59,7 +63,7 @@ export function BulkAssignSlot({ label, members, selected, partial, onToggle, qu
                 ) : active ? (
                   <Check className="h-3 w-3" />
                 ) : null}
-              </button>
+              </Button>
             );
           })}
         </div>

@@ -90,7 +90,7 @@ describe("useBulkAssign", () => {
     await waitFor(() => expect(result.current.feEligible.length).toBe(1));
 
     act(() => {
-      result.current.toggle(result.current.feUserIds, result.current.setFeUserIds, "u-fe");
+      result.current.toggle("FE", "u-fe");
     });
 
     await act(async () => {
@@ -101,7 +101,7 @@ describe("useBulkAssign", () => {
       (c) => c.table === "ticket_assignees" && c.ops[0]?.fn === "insert",
     );
     expect(insertChain).toBeTruthy();
-    const inserted = insertChain!.ops[0].args[0] as Array<{
+    const inserted = insertChain?.ops[0].args[0] as Array<{
       ticket_id: string;
       user_id: string;
       slot: string;
@@ -128,8 +128,8 @@ describe("useBulkAssign", () => {
     );
     await waitFor(() => expect(result.current.feUserIds.has("u-fe")).toBe(true));
     expect(result.current.partial.FE.has("u-fe")).toBe(true);
-    // Keeping selection as-is = add to the missing ticket
-    expect(result.current.diff.added).toBe(1);
+    // Keeping selection as-is preserves the original partial coverage.
+    expect(result.current.diff.added).toBe(0);
     expect(result.current.diff.removed).toBe(0);
   });
 
@@ -151,9 +151,37 @@ describe("useBulkAssign", () => {
     expect(result.current.hasStandard).toBe(true);
     expect(result.current.hasProj).toBe(false);
     act(() => {
-      result.current.toggle(result.current.beUserIds, result.current.setBeUserIds, "u-be");
+      result.current.toggle("BE", "u-be");
     });
     expect(result.current.diff.added).toBe(0);
     expect(result.current.diff.removed).toBe(2);
+  });
+
+  it("cycles partial assignments through all, none, and original coverage", async () => {
+    setupHappyPath([{ ticket_id: "t-1", user_id: "u-fe", slot: "FE" }]);
+    const { result } = renderHook(() => useBulkAssign({
+      open: true, projectId: "p-1", ticketIds: TICKET_IDS, onSaved: vi.fn(), onClose: vi.fn(),
+    }));
+    await waitFor(() => expect(result.current.partial.FE.has("u-fe")).toBe(true));
+    act(() => result.current.toggle("FE", "u-fe"));
+    expect(result.current.diff).toEqual({ added: 1, removed: 0 });
+    expect(result.current.partial.FE.has("u-fe")).toBe(false);
+    act(() => result.current.toggle("FE", "u-fe"));
+    expect(result.current.diff).toEqual({ added: 0, removed: 1 });
+    act(() => result.current.toggle("FE", "u-fe"));
+    expect(result.current.partial.FE.has("u-fe")).toBe(true);
+    expect(result.current.diff).toEqual({ added: 0, removed: 0 });
+  });
+
+  it("reverting a new assignment returns to no changes", async () => {
+    setupHappyPath();
+    const { result } = renderHook(() => useBulkAssign({
+      open: true, projectId: "p-1", ticketIds: TICKET_IDS, onSaved: vi.fn(), onClose: vi.fn(),
+    }));
+    await waitFor(() => expect(result.current.hasStandard).toBe(true));
+    act(() => result.current.toggle("FE", "u-fe"));
+    expect(result.current.diff).toEqual({ added: 2, removed: 0 });
+    act(() => result.current.toggle("FE", "u-fe"));
+    expect(result.current.diff).toEqual({ added: 0, removed: 0 });
   });
 });

@@ -25,3 +25,4 @@
 - Tickets, Feedback and Roadmap use `BulkActionsBar`; optional shared sprint controls delegate to Roadmap cell rules, and callers provide existing edit/status rights — why: one action bar without duplicating mutations or broadening permissions.
 - Parent/child pickers, related ticket rows and Roadmap titles share `TicketHoverPreview`; mount its queries only after opening and reuse the `ticketAC` cache — why: identical previews without enlarging initial ticket payloads.
 - All parent/child picker types, including creation and Feedback conversion, derive from `linkRules.canLink` and mirror `enforce_bug_parent` — why: selecting a child is the inverse of selecting its parent, not a separate restriction.
+- Bulk assignment diffs preserve partial coverage unless explicitly changed; partial toggles cycle all, none, original — why: adding one person must not spread untouched assignees to other tickets.

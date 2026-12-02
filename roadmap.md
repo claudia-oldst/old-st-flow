@@ -57,3 +57,9 @@
 - [x] Allow Bug-under-Bug in the database while retaining numbering, loop checks and role permissions
 - [x] 48 focused linking, hover-preview and Feedback-conversion tests pass; applied database rule and safeguards verified; preview compiles
 - [ ] Signed-in parent/child flow — blocked because user-managed Supabase cannot provide a managed test session; do not modify live tickets for testing
+
+# Bulk assignment changes only
+- [x] Preserve untouched partial assignments across all assignment sections
+- [x] Cycle partial assignments through all, none, and original coverage
+- [x] Verify save payloads and modal interactions without changing live data — 13 tests pass, including Gino 1/3 and Reg 3/3 after reopening
+- [ ] Signed-in live save — no managed SSO session; live tickets must not be modified for testing

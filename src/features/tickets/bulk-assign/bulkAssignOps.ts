@@ -53,6 +53,8 @@ export async function loadBulkAssignState(ticketIds: string[]) {
 export interface SlotJob {
   slot: Slot;
   selected: Set<string>;
+  /** Partial assignments left untouched, or restored to their original coverage. */
+  preserved: Set<string>;
   applicable: Set<string>;
 }
 
@@ -61,11 +63,12 @@ export function buildAssignmentDiff(jobs: SlotJob[], existing: SlotMaps) {
   const inserts: { ticket_id: string; user_id: string; slot: SlotColumn }[] = [];
   const deletes: { slot: Slot; user_id: string; ticket_ids: string[] }[] = [];
 
-  for (const { slot, selected, applicable } of jobs) {
+  for (const { slot, selected, preserved, applicable } of jobs) {
     const slotCol = slotColumnFor(slot);
     const existingMap = existing[slot];
 
     selected.forEach((uid) => {
+      if (preserved.has(uid)) return;
       const have = existingMap.get(uid) ?? new Set<string>();
       applicable.forEach((tid) => {
         if (!have.has(tid)) inserts.push({ ticket_id: tid, user_id: uid, slot: slotCol });
@@ -73,7 +76,7 @@ export function buildAssignmentDiff(jobs: SlotJob[], existing: SlotMaps) {
     });
 
     existingMap.forEach((tids, uid) => {
-      if (!selected.has(uid)) deletes.push({ slot, user_id: uid, ticket_ids: Array.from(tids) });
+      if (!selected.has(uid) && !preserved.has(uid)) deletes.push({ slot, user_id: uid, ticket_ids: Array.from(tids) });
     });
   }
 

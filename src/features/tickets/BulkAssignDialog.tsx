@@ -34,13 +34,9 @@ export function BulkAssignDialog({
     otherEligible,
     contributorEligible,
     feUserIds,
-    setFeUserIds,
     beUserIds,
-    setBeUserIds,
     otherUserIds,
-    setOtherUserIds,
     projectUserIds,
-    setProjectUserIds,
     toggle,
     busy,
     hasProj,
@@ -70,7 +66,7 @@ export function BulkAssignDialog({
             {ticketIds.length === 1 ? "" : "s"}
           </DialogTitle>
           <DialogDescription>
-            Highlighted chips are currently assigned. Click to toggle on or off — changes apply to all selected tickets on save.
+            Team assignments
           </DialogDescription>
         </DialogHeader>
 
@@ -91,7 +87,7 @@ export function BulkAssignDialog({
                 members={feEligible}
                 selected={feUserIds}
                 partial={partial.FE}
-                onToggle={(id) => toggle(feUserIds, setFeUserIds, id)}
+                onToggle={(id) => toggle("FE", id)}
               />
               <BulkAssignSlot
                 query={query}
@@ -99,7 +95,7 @@ export function BulkAssignDialog({
                 members={beEligible}
                 selected={beUserIds}
                 partial={partial.BE}
-                onToggle={(id) => toggle(beUserIds, setBeUserIds, id)}
+                onToggle={(id) => toggle("BE", id)}
               />
               <BulkAssignSlot
                 query={query}
@@ -107,7 +103,7 @@ export function BulkAssignDialog({
                 members={contributorEligible}
                 selected={otherUserIds}
                 partial={partial.OtherStd}
-                onToggle={(id) => toggle(otherUserIds, setOtherUserIds, id)}
+                onToggle={(id) => toggle("OtherStd", id)}
               />
             </>
           )}
@@ -118,7 +114,7 @@ export function BulkAssignDialog({
               members={otherEligible}
               selected={projectUserIds}
               partial={partial.Proj}
-              onToggle={(id) => toggle(projectUserIds, setProjectUserIds, id)}
+              onToggle={(id) => toggle("Proj", id)}
             />
           )}
         </div>

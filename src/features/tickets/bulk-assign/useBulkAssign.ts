@@ -1,4 +1,4 @@
-import { activeRows, isActiveMember } from "@/lib/activeMembers";
+import { activeRows } from "@/lib/activeMembers";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { ProjectMember, TeamMember } from "@/lib/types";
@@ -9,7 +9,6 @@ import {
   emptySlotMaps,
   loadBulkAssignState,
   resetUnassignedDisciplineStatuses,
-  slotColumnFor,
   type Slot,
   type SlotJob,
   type SlotMaps,
@@ -29,10 +28,9 @@ export function useBulkAssign({
   onClose: () => void;
 }) {
   const [members, setMembers] = useState<(ProjectMember & { member: TeamMember })[]>([]);
-  const [feUserIds, setFeUserIds] = useState<Set<string>>(new Set());
-  const [beUserIds, setBeUserIds] = useState<Set<string>>(new Set());
-  const [otherUserIds, setOtherUserIds] = useState<Set<string>>(new Set());
-  const [projectUserIds, setProjectUserIds] = useState<Set<string>>(new Set());
+  const [choices, setChoices] = useState<Record<Slot, Map<string, "all" | "none">>>({
+    FE: new Map(), BE: new Map(), OtherStd: new Map(), Proj: new Map(),
+  });
   const [busy, setBusy] = useState(false);
   const [projTicketIds, setProjTicketIds] = useState<Set<string>>(new Set());
   const [standardTicketIds, setStandardTicketIds] = useState<Set<string>>(new Set());
@@ -49,11 +47,10 @@ export function useBulkAssign({
 
   useEffect(() => {
     if (!open) return;
-    setFeUserIds(new Set());
-    setBeUserIds(new Set());
-    setOtherUserIds(new Set());
-    setProjectUserIds(new Set());
+    setChoices({ FE: new Map(), BE: new Map(), OtherStd: new Map(), Proj: new Map() });
     setExisting(emptySlotMaps());
+    setProjTicketIds(new Set());
+    setStandardTicketIds(new Set());
 
     supabase
       .from("project_members")
@@ -74,11 +71,6 @@ export function useBulkAssign({
       setProjTicketIds(proj);
       setStandardTicketIds(std);
       setExisting(next);
-      // Pre-select any user already assigned on at least one applicable ticket.
-      setFeUserIds(new Set(next.FE.keys()));
-      setBeUserIds(new Set(next.BE.keys()));
-      setOtherUserIds(new Set(next.OtherStd.keys()));
-      setProjectUserIds(new Set(next.Proj.keys()));
     })();
   }, [open, projectId, ticketIds]);
 
@@ -90,45 +82,59 @@ export function useBulkAssign({
     (m) => m.role !== "Frontend" && m.role !== "Backend" && m.role !== "Fullstack",
   );
 
-  const toggle = (set: Set<string>, setter: (s: Set<string>) => void, id: string) => {
-    const next = new Set(set);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    setter(next);
-  };
-
   const hasProj = hasProjTickets;
   const hasStandard = hasStandardTickets;
 
-  // Helpers to compute partial / full for chip rendering.
-  const partialFor = (slot: Slot): Set<string> => {
-    const applicableSize = slot === "Proj" ? projTicketIds.size : standardTicketIds.size;
-    const out = new Set<string>();
-    existing[slot].forEach((tids, uid) => {
-      if (tids.size > 0 && tids.size < applicableSize) out.add(uid);
+  const initialPartial = useMemo(() => {
+    const result: Record<Slot, Set<string>> = {
+      FE: new Set(), BE: new Set(), OtherStd: new Set(), Proj: new Set(),
+    };
+    for (const slot of Object.keys(result) as Slot[]) {
+      const size = slot === "Proj" ? projTicketIds.size : standardTicketIds.size;
+      existing[slot].forEach((tickets, id) => {
+        if (tickets.size > 0 && tickets.size < size) result[slot].add(id);
+      });
+    }
+    return result;
+  }, [existing, projTicketIds, standardTicketIds]);
+
+  const toggle = (slot: Slot, id: string) => {
+    setChoices((current) => {
+      const next = new Map(current[slot]);
+      const choice = next.get(id);
+      if (initialPartial[slot].has(id)) {
+        // Partial → all → none → original partial coverage.
+        if (choice === "none") next.delete(id);
+        else next.set(id, choice === "all" ? "none" : "all");
+      } else {
+        const originallyAssigned = existing[slot].has(id);
+        const assigned = choice ? choice === "all" : originallyAssigned;
+        const nextAssigned = !assigned;
+        if (nextAssigned === originallyAssigned) next.delete(id);
+        else next.set(id, nextAssigned ? "all" : "none");
+      }
+      return { ...current, [slot]: next };
     });
-    return out;
   };
 
-  const partial = useMemo(
-    () => ({
-      FE: partialFor("FE"),
-      BE: partialFor("BE"),
-      OtherStd: partialFor("OtherStd"),
-      Proj: partialFor("Proj"),
-    }),
-    [existing, projTicketIds, standardTicketIds],
-  );
+  const slotJobs = useMemo<SlotJob[]>(() =>
+    (["FE", "BE", "OtherStd", "Proj"] as Slot[]).map((slot) => {
+      const selected = new Set(existing[slot].keys());
+      const preserved = new Set(initialPartial[slot]);
+      choices[slot].forEach((choice, id) => {
+        preserved.delete(id);
+        if (choice === "all") selected.add(id);
+        else selected.delete(id);
+      });
+      return { slot, selected, preserved, applicable: slot === "Proj" ? projTicketIds : standardTicketIds };
+    }), [existing, initialPartial, choices, projTicketIds, standardTicketIds]);
 
-  const slotJobs = useMemo<SlotJob[]>(
-    () => [
-      { slot: "FE", selected: feUserIds, applicable: standardTicketIds },
-      { slot: "BE", selected: beUserIds, applicable: standardTicketIds },
-      { slot: "OtherStd", selected: otherUserIds, applicable: standardTicketIds },
-      { slot: "Proj", selected: projectUserIds, applicable: projTicketIds },
-    ],
-    [feUserIds, beUserIds, otherUserIds, projectUserIds, standardTicketIds, projTicketIds],
-  );
+  const partial = {
+    FE: slotJobs[0].preserved,
+    BE: slotJobs[1].preserved,
+    OtherStd: slotJobs[2].preserved,
+    Proj: slotJobs[3].preserved,
+  };
 
   const diff = useMemo(() => {
     const { inserts, deletes } = buildAssignmentDiff(slotJobs, existing);
@@ -148,7 +154,14 @@ export function useBulkAssign({
       return;
     }
 
-    await resetUnassignedDisciplineStatuses(ticketIds, standardTicketIds);
+    const changedTicketIds = [...new Set([
+      ...inserts.map((row) => row.ticket_id),
+      ...deletes.flatMap((row) => row.ticket_ids),
+    ])];
+    await resetUnassignedDisciplineStatuses(
+      changedTicketIds,
+      new Set(changedTicketIds.filter((id) => standardTicketIds.has(id))),
+    );
 
 
     setBusy(false);
@@ -164,14 +177,10 @@ export function useBulkAssign({
     beEligible,
     otherEligible,
     contributorEligible,
-    feUserIds,
-    setFeUserIds,
-    beUserIds,
-    setBeUserIds,
-    otherUserIds,
-    setOtherUserIds,
-    projectUserIds,
-    setProjectUserIds,
+    feUserIds: slotJobs[0].selected,
+    beUserIds: slotJobs[1].selected,
+    otherUserIds: slotJobs[2].selected,
+    projectUserIds: slotJobs[3].selected,
     toggle,
     busy,
     hasProj,
