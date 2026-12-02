@@ -20,6 +20,7 @@ export type Database = {
           ticket_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           position?: number
           ticket_id: string
@@ -39,6 +40,7 @@ export type Database = {
           ticket_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           discipline: Database["public"]["Enums"]["log_discipline"]
           started_at?: string
@@ -74,6 +76,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
@@ -99,6 +102,7 @@ export type Database = {
           reason: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           applied_at?: string
           created_at?: string
@@ -137,6 +141,7 @@ export type Database = {
           project_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ai_draft?: string | null
           created_at?: string
@@ -169,6 +174,7 @@ export type Database = {
           order_index: number
           project_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           epic_name?: string | null
@@ -199,6 +205,7 @@ export type Database = {
           project_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           project_id: string
@@ -233,6 +240,7 @@ export type Database = {
           role: Database["public"]["Enums"]["project_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           project_id: string
@@ -270,6 +278,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           project_id: string
@@ -327,7 +336,7 @@ export type Database = {
           id: string
           is_archived: boolean
           lifecycle_status: Database["public"]["Enums"]["project_lifecycle_status"]
-          links: Json
+          links: NonNullable<Json>
           name: string
           pause_date: string | null
           pause_reason: string | null
@@ -339,6 +348,7 @@ export type Database = {
           vault_row_counts: Json | null
           vault_storage_path: string | null
         }
+        ComputedFields: never
         Insert: {
           acronym: string
           archived_at?: string | null
@@ -364,7 +374,7 @@ export type Database = {
           id?: string
           is_archived?: boolean
           lifecycle_status?: Database["public"]["Enums"]["project_lifecycle_status"]
-          links?: Json
+          links?: NonNullable<Json>
           name: string
           pause_date?: string | null
           pause_reason?: string | null
@@ -401,7 +411,7 @@ export type Database = {
           id?: string
           is_archived?: boolean
           lifecycle_status?: Database["public"]["Enums"]["project_lifecycle_status"]
-          links?: Json
+          links?: NonNullable<Json>
           name?: string
           pause_date?: string | null
           pause_reason?: string | null
@@ -425,6 +435,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           discipline: Database["public"]["Enums"]["assignee_slot"]
@@ -471,6 +482,7 @@ export type Database = {
           unplanned: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assigned_user_id?: string | null
           created_at?: string
@@ -526,6 +538,7 @@ export type Database = {
           start_date: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           end_date: string
@@ -567,6 +580,7 @@ export type Database = {
           status_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           be_statuses?: Database["public"]["Enums"]["discipline_status"][]
           created_at?: string
@@ -607,6 +621,7 @@ export type Database = {
           position: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category: Database["public"]["Enums"]["status_category"]
           color?: string
@@ -642,6 +657,7 @@ export type Database = {
           slack_user_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_user_id?: string | null
           avatar_color?: string
@@ -679,6 +695,7 @@ export type Database = {
           ticket_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           slot: Database["public"]["Enums"]["assignee_slot"]
@@ -710,7 +727,7 @@ export type Database = {
       }
       ticket_comments: {
         Row: {
-          attachments: Json
+          attachments: NonNullable<Json>
           body: string
           created_at: string
           edited_at: string | null
@@ -719,8 +736,9 @@ export type Database = {
           ticket_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          attachments?: Json
+          attachments?: NonNullable<Json>
           body?: string
           created_at?: string
           edited_at?: string | null
@@ -730,7 +748,7 @@ export type Database = {
           user_id: string
         }
         Update: {
-          attachments?: Json
+          attachments?: NonNullable<Json>
           body?: string
           created_at?: string
           edited_at?: string | null
@@ -779,11 +797,12 @@ export type Database = {
           ticket_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           decided_at?: string | null
           decided_by?: string | null
-          delta?: number | null
+          delta?: never
           discipline: Database["public"]["Enums"]["assignee_slot"]
           id?: string
           new_hours: number
@@ -798,7 +817,7 @@ export type Database = {
           created_at?: string
           decided_at?: string | null
           decided_by?: string | null
-          delta?: number | null
+          delta?: never
           discipline?: Database["public"]["Enums"]["assignee_slot"]
           id?: string
           new_hours?: number
@@ -865,6 +884,7 @@ export type Database = {
           updated_at: string
           version: string | null
         }
+        ComputedFields: never
         Insert: {
           acceptance_criteria?: string | null
           actual_backend_hours?: number
@@ -1000,6 +1020,7 @@ export type Database = {
           ticket_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           discipline: Database["public"]["Enums"]["log_discipline"]
@@ -1050,6 +1071,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1094,9 +1116,12 @@ export type Database = {
         Args: { _ticket_id: string }
         Returns: boolean
       }
-      current_is_pmba: { Args: never; Returns: boolean }
+      current_is_pmba: { Args: Record<PropertyKey, never>; Returns: boolean }
       current_is_project_member: { Args: { _pid: string }; Returns: boolean }
-      current_team_member_id: { Args: never; Returns: string }
+      current_team_member_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       enqueue_github_sync: { Args: { _ticket_id: string }; Returns: undefined }
       enqueue_slack_notify: { Args: { _payload: Json }; Returns: undefined }
       first_status_in_category: {
@@ -1185,8 +1210,14 @@ export type Database = {
         }
         Returns: Json
       }
-      notify_closing_window_due: { Args: never; Returns: undefined }
-      notify_pending_estimate_revisions: { Args: never; Returns: undefined }
+      notify_closing_window_due: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      notify_pending_estimate_revisions: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       portal_billing_payload: {
         Args: {
           _cutoff: string
