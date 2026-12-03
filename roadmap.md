@@ -70,4 +70,5 @@
 - [x] Add shared formatting controls and shortcuts to Acceptance Criteria and every Discussion composer
 - [x] Increase and auto-grow Discussion writing areas; enlarge Acceptance Criteria
 - [x] Render highlighted Markdown consistently; focused tests pass and mock narrow-screen visual checks show no page errors
+- [x] Enter sends Discussion messages; Shift+Enter inserts a newline without sending
 - [ ] Signed-in editor check — no managed SSO session; live tickets must not be modified for testing

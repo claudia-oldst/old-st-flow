@@ -97,6 +97,32 @@ describe("Discussion thread replies", () => {
     expect(payload.parent_id).not.toBe("r1");
   });
 
+  it("sends a reply when Enter is pressed", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<CommentThread thread={makeThread()} projectId="p1" ticketId="t1" onChanged={vi.fn()} />);
+
+    await user.click(within(replyRowItem()).getByRole("button", { name: "Reply" }));
+    const box = screen.getByPlaceholderText("Write a reply…");
+    await user.type(box, "Send with Enter{Enter}");
+
+    await waitFor(() => expect(mocks.insert).toHaveBeenCalledTimes(1));
+    expect(mocks.insert.mock.calls[0][0]).toMatchObject({ body: "Send with Enter", parent_id: "p1" });
+  });
+
+  it("inserts a newline with Shift+Enter without sending", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<CommentThread thread={makeThread()} projectId="p1" ticketId="t1" onChanged={vi.fn()} />);
+
+    await user.click(within(replyRowItem()).getByRole("button", { name: "Reply" }));
+    const box = screen.getByPlaceholderText("Write a reply…");
+    await user.type(box, "First line");
+    await user.keyboard("{Shift>}{Enter}{/Shift}");
+    await user.type(box, "Second line");
+
+    expect(box).toHaveValue("First line\nSecond line");
+    expect(mocks.insert).not.toHaveBeenCalled();
+  });
+
   it("hides reply actions when nobody is signed in", () => {
     useCurrentUser.setState({ user: null });
     renderWithProviders(<CommentThread thread={makeThread()} projectId="p1" ticketId="t1" onChanged={vi.fn()} />);

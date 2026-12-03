@@ -75,7 +75,7 @@ export function useMentionInput({
       setActiveIndex((i) => (i - 1 + suggestions.length) % suggestions.length);
       return true;
     }
-    if (e.key === "Enter" || e.key === "Tab") {
+    if ((e.key === "Enter" && !e.shiftKey) || e.key === "Tab") {
       e.preventDefault();
       insertMention(suggestions[activeIndex]);
       return true;

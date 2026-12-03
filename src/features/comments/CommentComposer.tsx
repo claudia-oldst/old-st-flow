@@ -135,9 +135,10 @@ export function CommentComposer({
         className="min-h-0 resize-none border-0 bg-transparent px-1 py-1 text-sm leading-5 focus-visible:ring-0 focus-visible:ring-offset-0"
         onKeyDown={(e) => {
           if (m.handleKeyDown(e)) return;
-          if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+          if (e.key === "Enter" && !e.shiftKey) {
+            if (e.nativeEvent.isComposing) return;
             e.preventDefault();
-            submit();
+            void submit();
             return;
           }
           if (markdown.handleKeyDown(e)) return;
