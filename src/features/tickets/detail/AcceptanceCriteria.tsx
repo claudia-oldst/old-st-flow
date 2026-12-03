@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Sparkles, Edit3, Copy, Check, Info } from "lucide-react";
@@ -8,6 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MarkdownView } from "./MarkdownView";
+import { MarkdownToolbar } from "@/features/_shared/markdown/MarkdownToolbar";
+import { useMarkdownEditor } from "@/features/_shared/markdown/useMarkdownEditor";
 
 export function AcceptanceCriteria({
   ticketId,
@@ -40,6 +42,8 @@ export function AcceptanceCriteria({
   const [draft, setDraft] = useState(value ?? "");
   const [saving, setSaving] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const markdown = useMarkdownEditor(textareaRef, draft, (change) => setDraft(change.value));
 
   useEffect(() => {
     setLocalValue(value);
@@ -250,7 +254,7 @@ Ticket: ${ticketTitle}${epicLine}
         </div>
       </div>
       {preview ? (
-        <div className="rounded-lg bg-white/[0.02] hairline p-4 min-h-[280px]">
+        <div className="min-h-[320px] rounded-lg bg-white/[0.02] hairline p-4">
           {draft.trim() ? (
             <MarkdownView source={draft} />
           ) : (
@@ -258,12 +262,20 @@ Ticket: ${ticketTitle}${epicLine}
           )}
         </div>
       ) : (
-        <Textarea
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          placeholder={"Markdown supported.\n\n- Given …\n- When …\n- Then …"}
-          className="min-h-[280px] font-mono text-sm"
-        />
+        <div className="overflow-hidden rounded-lg hairline bg-white/[0.02]">
+          <MarkdownToolbar
+            onFormat={markdown.applyFormat}
+            className="border-b border-border/60 bg-muted/20 px-2 py-1"
+          />
+          <Textarea
+            ref={textareaRef}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={markdown.handleKeyDown}
+            placeholder={"Markdown supported.\n\n- Given …\n- When …\n- Then …"}
+            className="min-h-[320px] rounded-none border-0 bg-transparent font-mono text-sm focus-visible:ring-0 focus-visible:ring-offset-0"
+          />
+        </div>
       )}
       <div className="flex justify-end gap-2">
         <Button

@@ -3,7 +3,6 @@ import { emitOpenTicket } from "@/features/tickets/openTicketEvent";
 const OPEN_TICKET_HREF = /^#open-ticket:([0-9a-f-]{36})$/i;
 const MENTION_HREF = /^mention:([0-9a-f-]{36})$/i;
 
-
 export function relTime(iso: string) {
   const d = new Date(iso).getTime();
   const diff = Date.now() - d;
@@ -18,30 +17,36 @@ export function relTime(iso: string) {
 }
 
 export const markdownComponents = {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   p: ({ children, ...rest }: any) => (
     <p className="my-3 first:mt-0 last:mb-0" {...rest}>
       {children}
     </p>
   ),
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   pre: ({ children, ...rest }: any) => (
     <pre className="my-3 last:mb-0" {...rest}>
       {children}
     </pre>
   ),
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ul: ({ children, ...rest }: any) => (
     <ul className="my-3 list-disc pl-5 last:mb-0" {...rest}>
       {children}
     </ul>
   ),
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  ol: ({ children, ...rest }: any) => (
+    <ol className="my-3 list-decimal pl-5 last:mb-0" {...rest}>
+      {children}
+    </ol>
+  ),
+  mark: ({ children, ...rest }: any) => (
+    <mark className="rounded bg-accent/25 px-0.5 text-foreground" {...rest}>
+      {children}
+    </mark>
+  ),
   a: ({ href, children, ...rest }: any) => {
     const href_ = typeof href === "string" ? href : "";
     if (MENTION_HREF.test(href_)) {
       return (
-        <span className="rounded px-1 py-0.5 bg-primary/15 text-primary font-medium">
+        <span className="rounded bg-primary/15 px-1 py-0.5 font-medium text-primary">
           {children}
         </span>
       );
@@ -53,7 +58,7 @@ export const markdownComponents = {
       return (
         <button
           type="button"
-          className="text-primary underline-offset-2 hover:underline font-mono"
+          className="font-mono text-primary underline-offset-2 hover:underline"
           onClick={(e) => {
             e.preventDefault();
             emitOpenTicket(id);

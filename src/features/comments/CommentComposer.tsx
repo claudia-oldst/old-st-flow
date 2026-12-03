@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Paperclip, Send, Loader2 } from "lucide-react";
@@ -10,6 +10,10 @@ import { MentionList } from "./MentionList";
 import { useMentionInput } from "./useMentionInput";
 import { useCommentAttachments, filesFromClipboard } from "./useCommentAttachments";
 import { AttachmentChips } from "./AttachmentChips";
+import { MarkdownToolbar } from "@/features/_shared/markdown/MarkdownToolbar";
+import { useMarkdownEditor } from "@/features/_shared/markdown/useMarkdownEditor";
+import { useAutoResizeTextarea } from "@/features/_shared/markdown/useAutoResizeTextarea";
+import type { MarkdownChange } from "@/features/_shared/markdown/markdownFormatting";
 
 interface Props {
   ticketId: string;
@@ -48,6 +52,15 @@ export function CommentComposer({
 
   const att = useCommentAttachments(ticketId, initialAttachments);
   const m = useMentionInput({ projectId, body, setBody, textareaRef });
+  const minHeight = compact ? 96 : 120;
+  const maxHeight = compact ? 240 : 280;
+  useAutoResizeTextarea(textareaRef, body, minHeight, maxHeight);
+  const syncMention = m.syncMention;
+  const onMarkdownChange = useCallback((change: MarkdownChange) => {
+    setBody(change.value);
+    syncMention(change.value, change.selectionStart);
+  }, [syncMention]);
+  const markdown = useMarkdownEditor(textareaRef, body, onMarkdownChange);
 
   const canSend =
     !disabled &&
@@ -98,6 +111,11 @@ export function CommentComposer({
       {m.menuOpen && (
         <MentionList items={m.suggestions} activeIndex={m.activeIndex} onPick={m.insertMention} />
       )}
+      <MarkdownToolbar
+        onFormat={markdown.applyFormat}
+        disabled={disabled}
+        className="mb-1 border-b border-border/60 px-1 pb-1"
+      />
       <Textarea
         ref={textareaRef}
         value={body}
@@ -113,14 +131,16 @@ export function CommentComposer({
         placeholder={disabled ? (disabledReason ?? placeholder) : placeholder}
         disabled={disabled}
         autoFocus={autoFocus}
-        rows={compact ? 2 : 3}
-        className="resize-none border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 px-1 py-1 min-h-0"
+        rows={compact ? 4 : 5}
+        className="min-h-0 resize-none border-0 bg-transparent px-1 py-1 text-sm leading-5 focus-visible:ring-0 focus-visible:ring-offset-0"
         onKeyDown={(e) => {
           if (m.handleKeyDown(e)) return;
           if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
             e.preventDefault();
             submit();
+            return;
           }
+          if (markdown.handleKeyDown(e)) return;
         }}
         onKeyUp={(e) => {
           const el = e.currentTarget;

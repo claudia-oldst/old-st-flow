@@ -65,3 +65,9 @@
 - [x] Cycle partial assignments through all, none, and original coverage
 - [x] Verify save payloads and modal interactions without changing live data — 13 tests pass, including Gino 1/3 and Reg 3/3 after reopening
 - [ ] Signed-in live save — no managed SSO session; live tickets must not be modified for testing
+
+# Markdown formatting and larger editors
+- [x] Add shared formatting controls and shortcuts to Acceptance Criteria and every Discussion composer
+- [x] Increase and auto-grow Discussion writing areas; enlarge Acceptance Criteria
+- [x] Render highlighted Markdown consistently; focused tests pass and mock narrow-screen visual checks show no page errors
+- [ ] Signed-in editor check — no managed SSO session; live tickets must not be modified for testing

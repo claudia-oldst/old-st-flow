@@ -1,6 +1,4 @@
 import { useState } from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { MemberAvatar } from "@/components/MemberAvatar";
@@ -13,7 +11,8 @@ import { CommentComposer } from "./CommentComposer";
 import { deleteAttachment } from "./uploadCommentAttachment";
 import type { CommentRow } from "./types";
 import { AttachmentView } from "./AttachmentView";
-import { markdownComponents, relTime } from "./commentMarkdown";
+import { relTime } from "./commentMarkdown";
+import { CommentMarkdown } from "./DiscussionMarkdown";
 
 interface Props {
   comment: CommentRow;
@@ -99,7 +98,7 @@ export function CommentItem({ comment, projectId, ticketId, onReply, onChanged }
         </div>
         {comment.body && (
           <div className="prose prose-invert prose-xs max-w-none mt-0.5 break-words text-xs leading-relaxed [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_p]:text-xs [&_li]:text-xs [&_code]:text-xs">
-            <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>{comment.body}</ReactMarkdown>
+            <CommentMarkdown source={comment.body} />
           </div>
         )}
         {comment.attachments.length > 0 && (
