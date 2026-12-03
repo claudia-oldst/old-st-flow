@@ -6,6 +6,7 @@ import { markdownComponents } from "./commentMarkdown";
 
 export function CommentMarkdown({ source }: { source: string }) {
   return (
+    <div className="markdown-content">
     <ReactMarkdown
       remarkPlugins={[remarkGfm, remarkBreaks]}
       rehypePlugins={[rehypeMarkdownHighlight]}
@@ -13,5 +14,6 @@ export function CommentMarkdown({ source }: { source: string }) {
     >
       {source}
     </ReactMarkdown>
+    </div>
   );
 }

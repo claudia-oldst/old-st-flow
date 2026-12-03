@@ -136,9 +136,26 @@ export function handleRichEnter(
     return true;
   }
   if (!event.shiftKey) return false; // Acceptance Criteria keeps normal Enter.
-  if (editor.isActive("codeBlock")) return editor.commands.newlineInCode();
+  const { $from, empty } = editor.state.selection;
+  const atEnd = empty && $from.parentOffset === $from.parent.content.size;
+  const previousBreak = atEnd && $from.nodeBefore?.type.name === "hardBreak";
+  if (editor.isActive("codeBlock")) {
+    if (atEnd && $from.parent.textContent.endsWith("\n")) {
+      return editor.chain().deleteRange({ from: $from.pos - 1, to: $from.pos }).exitCode().command(({ tr }) => { tr.setStoredMarks([]); return true; }).run();
+    }
+    return editor.commands.newlineInCode();
+  }
   if (editor.isActive("listItem")) {
-    return editor.commands.splitListItem("listItem") || editor.commands.liftListItem("listItem");
+    if (editor.commands.splitListItem("listItem")) return true;
+    return editor.chain().liftListItem("listItem").command(({ tr }) => { tr.setStoredMarks([]); return true; }).run();
+  }
+  if (previousBreak) {
+    const chain = editor.chain().deleteRange({ from: $from.pos - 1, to: $from.pos });
+    if (editor.isActive("blockquote")) return chain.splitBlock().lift("blockquote").command(({ tr }) => { tr.setStoredMarks([]); return true; }).run();
+    return chain.setHardBreak().command(({ tr }) => { tr.setStoredMarks([]); return true; }).run();
+  }
+  if (atEnd && !$from.parent.content.size && editor.isActive("blockquote")) {
+    return editor.chain().lift("blockquote").command(({ tr }) => { tr.setStoredMarks([]); return true; }).run();
   }
   return editor.commands.setHardBreak();
 }

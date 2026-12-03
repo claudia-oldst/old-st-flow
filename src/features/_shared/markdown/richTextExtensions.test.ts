@@ -132,6 +132,32 @@ describe("Enter rules", () => {
     expect(handleRichEnter(makeEditor("Criteria"), enter, false, submit)).toBe(false);
     expect(submit).not.toHaveBeenCalled();
   });
+  it.each([true, false])("double Shift+Enter exits a quote in Discussion=%s", (discussion) => {
+    const editor = makeEditor("> Quoted");
+    handleRichEnter(editor, shiftEnter, discussion);
+    handleRichEnter(editor, shiftEnter, discussion);
+    editor.commands.insertContent("Outside");
+    expect(editor.isActive("blockquote")).toBe(false);
+    expect(editor.getMarkdown().trimEnd()).toBe("> Quoted\n\nOutside");
+  });
+  it.each([true, false])("double Shift+Enter exits a code block in Discussion=%s", (discussion) => {
+    const editor = makeEditor("```ts\nconst first = 1;\n```");
+    handleRichEnter(editor, shiftEnter, discussion);
+    handleRichEnter(editor, shiftEnter, discussion);
+    editor.commands.insertContent("Outside");
+    expect(editor.isActive("codeBlock")).toBe(false);
+    expect(editor.getMarkdown().trimEnd()).toBe("```ts\nconst first = 1;\n```\n\nOutside");
+  });
+  it("double Shift+Enter clears inline formatting without submitting", () => {
+    const editor = makeEditor("**Bold**");
+    const submit = vi.fn();
+    handleRichEnter(editor, shiftEnter, true, submit);
+    handleRichEnter(editor, shiftEnter, true, submit);
+    editor.commands.insertContent("Plain");
+    expect(editor.isActive("bold")).toBe(false);
+    expect(editor.getMarkdown()).toContain("**Bold**\nPlain");
+    expect(submit).not.toHaveBeenCalled();
+  });
   it("does not submit during input-method composition", () => {
     const submit = vi.fn();
     expect(handleRichEnter(makeEditor("Draft"), { ...enter, isComposing: true }, true, submit)).toBe(false);

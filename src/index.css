@@ -216,7 +216,7 @@ input[type="number"] {
   appearance: textfield;
 }
 
-/* Shared live Markdown writing surface; colours follow the saved renderer. */
+/* Saved Markdown and live editing share formatting; editor dimensions stay separate. */
 .rich-markdown-editor .tiptap {
   outline: none;
   overflow-y: auto;
@@ -226,17 +226,17 @@ input[type="number"] {
 .rich-markdown-discussion .tiptap { min-height: 120px; max-height: 280px; }
 .rich-markdown-compact .tiptap { min-height: 96px; max-height: 240px; }
 .rich-markdown-criteria .tiptap { min-height: 320px; }
-.rich-markdown-editor p { margin: 0 0 0.6em; }
-.rich-markdown-editor p:last-child { margin-bottom: 0; }
-.rich-markdown-editor ul, .rich-markdown-editor ol { margin: 0.6em 0; padding-left: 1.5em; }
-.rich-markdown-editor ul { list-style: disc; }
-.rich-markdown-editor ol { list-style: decimal; }
-.rich-markdown-editor li p { margin-bottom: 0.2em; }
-.rich-markdown-editor blockquote { border-left: 2px solid hsl(var(--muted-foreground)); padding-left: 0.8em; margin: 0.6em 0; color: hsl(var(--muted-foreground)); }
-.rich-markdown-editor code { font-family: "JetBrains Mono", monospace; background: hsl(var(--muted)); color: hsl(var(--primary)); border-radius: 4px; padding: 0.1em 0.3em; }
-.rich-markdown-editor pre { background: hsl(var(--surface-1)); padding: 0.8em; border-radius: 4px; margin: 0.6em 0; overflow-x: auto; }
-.rich-markdown-editor pre code { background: none; color: hsl(var(--foreground)); padding: 0; }
-.rich-markdown-editor mark { background: hsl(var(--accent) / 0.25); color: hsl(var(--foreground)); border-radius: 4px; padding: 0 0.15em; }
-.rich-markdown-editor a { color: hsl(var(--primary)); text-decoration: underline; }
-.rich-markdown-editor .markdown-mention { background: hsl(var(--primary) / 0.15); color: hsl(var(--primary)); border-radius: 4px; padding: 0.1em 0.25em; font-weight: 500; }
+:is(.rich-markdown-editor, .markdown-content) p { margin: 0 0 0.6em; }
+:is(.rich-markdown-editor, .markdown-content) p:last-child { margin-bottom: 0; }
+:is(.rich-markdown-editor, .markdown-content) ul, :is(.rich-markdown-editor, .markdown-content) ol { margin: 0.6em 0; padding-left: 1.5em; }
+:is(.rich-markdown-editor, .markdown-content) ul { list-style: disc; }
+:is(.rich-markdown-editor, .markdown-content) ol { list-style: decimal; }
+:is(.rich-markdown-editor, .markdown-content) li p { margin-bottom: 0.2em; }
+:is(.rich-markdown-editor, .markdown-content) blockquote { border-left: 2px solid hsl(var(--muted-foreground)); padding-left: 0.8em; margin: 0.6em 0; color: hsl(var(--muted-foreground)); }
+:is(.rich-markdown-editor, .markdown-content) code { font-family: "JetBrains Mono", monospace; background: hsl(var(--muted)); color: hsl(var(--primary)); border-radius: 4px; padding: 0.1em 0.3em; }
+:is(.rich-markdown-editor, .markdown-content) pre { background: hsl(var(--surface-1)); padding: 0.8em; border-radius: 4px; margin: 0.6em 0; overflow-x: auto; }
+:is(.rich-markdown-editor, .markdown-content) pre code { background: none; color: hsl(var(--foreground)); padding: 0; }
+:is(.rich-markdown-editor, .markdown-content) mark { background: hsl(var(--accent) / 0.25); color: hsl(var(--foreground)); border-radius: 4px; padding: 0 0.15em; }
+:is(.rich-markdown-editor, .markdown-content) a { color: hsl(var(--primary)); text-decoration: underline; }
+:is(.rich-markdown-editor, .markdown-content) .markdown-mention { background: hsl(var(--primary) / 0.15); color: hsl(var(--primary)); border-radius: 4px; padding: 0.1em 0.25em; font-weight: 500; }
 .rich-markdown-editor .is-editor-empty:first-child::before { content: attr(data-placeholder); color: hsl(var(--muted-foreground)); float: left; height: 0; pointer-events: none; }

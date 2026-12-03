@@ -79,3 +79,7 @@
 - [x] Test formatting, Markdown round trips, mentions, Enter rules and unsupported-content preservation
 - [x] Verify desktop and 644×745 editors: formatted Discussion and replies send/read back; Acceptance Criteria saves/reopens in isolated mock data without page errors
 - [ ] Signed-in live editor check — external SSO session unavailable; live tickets must not be modified for testing
+
+# Saved formatting and double Shift+Enter
+- [x] Match saved Acceptance Criteria and Discussion formatting to the live editor
+- [x] Exit lists, quotes, code blocks and inline formatting on double Shift+Enter; 49 focused tests pass; desktop/mobile isolated save/readback checks pass without page errors
