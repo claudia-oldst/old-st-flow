@@ -1,5 +1,4 @@
-import { useCallback, useRef, useState } from "react";
-import { Textarea } from "@/components/ui/textarea";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Paperclip, Send, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -7,13 +6,10 @@ import type { CommentAttachment } from "./types";
 import { commentInputSchema } from "@/lib/schemas/comment";
 import { cn } from "@/lib/utils";
 import { MentionList } from "./MentionList";
-import { useMentionInput } from "./useMentionInput";
+import { useMentionCandidates } from "./useMentionCandidates";
 import { useCommentAttachments, filesFromClipboard } from "./useCommentAttachments";
 import { AttachmentChips } from "./AttachmentChips";
-import { MarkdownToolbar } from "@/features/_shared/markdown/MarkdownToolbar";
-import { useMarkdownEditor } from "@/features/_shared/markdown/useMarkdownEditor";
-import { useAutoResizeTextarea } from "@/features/_shared/markdown/useAutoResizeTextarea";
-import type { MarkdownChange } from "@/features/_shared/markdown/markdownFormatting";
+import { RichMarkdownEditor } from "@/features/_shared/markdown/RichMarkdownEditor";
 
 interface Props {
   ticketId: string;
@@ -48,19 +44,8 @@ export function CommentComposer({
   const [sending, setSending] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-
   const att = useCommentAttachments(ticketId, initialAttachments);
-  const m = useMentionInput({ projectId, body, setBody, textareaRef });
-  const minHeight = compact ? 96 : 120;
-  const maxHeight = compact ? 240 : 280;
-  useAutoResizeTextarea(textareaRef, body, minHeight, maxHeight);
-  const syncMention = m.syncMention;
-  const onMarkdownChange = useCallback((change: MarkdownChange) => {
-    setBody(change.value);
-    syncMention(change.value, change.selectionStart);
-  }, [syncMention]);
-  const markdown = useMarkdownEditor(textareaRef, body, onMarkdownChange);
+  const mentionCandidates = useMentionCandidates(projectId);
 
   const canSend =
     !disabled &&
@@ -92,8 +77,9 @@ export function CommentComposer({
 
   return (
     <div
+      data-comment-composer
       className={cn(
-        "relative rounded-lg hairline bg-white/[0.02] p-2 transition-colors",
+        "relative rounded-lg hairline bg-muted/20 p-2 transition-colors",
         dragOver && "ring-2 ring-primary/40 bg-primary/5",
       )}
       onDragOver={(e) => {
@@ -108,52 +94,28 @@ export function CommentComposer({
         if (e.dataTransfer.files?.length) att.handleFiles(e.dataTransfer.files);
       }}
     >
-      {m.menuOpen && (
-        <MentionList items={m.suggestions} activeIndex={m.activeIndex} onPick={m.insertMention} />
-      )}
-      <MarkdownToolbar
-        onFormat={markdown.applyFormat}
-        disabled={disabled}
-        className="mb-1 border-b border-border/60 px-1 pb-1"
-      />
-      <Textarea
-        ref={textareaRef}
+      <RichMarkdownEditor
         value={body}
-        onChange={(e) => {
-          setBody(e.target.value);
-          m.syncMention(e.target.value, e.target.selectionStart ?? e.target.value.length);
-        }}
-        onClick={(e) => {
-          const el = e.currentTarget;
-          m.syncMention(el.value, el.selectionStart ?? 0);
-        }}
-        onBlur={m.closeMention}
+        onChange={setBody}
         placeholder={disabled ? (disabledReason ?? placeholder) : placeholder}
-        disabled={disabled}
+        disabled={disabled || sending}
         autoFocus={autoFocus}
-        rows={compact ? 4 : 5}
-        className="min-h-0 resize-none border-0 bg-transparent px-1 py-1 text-sm leading-5 focus-visible:ring-0 focus-visible:ring-offset-0"
-        onKeyDown={(e) => {
-          if (m.handleKeyDown(e)) return;
-          if (e.key === "Enter" && !e.shiftKey) {
-            if (e.nativeEvent.isComposing) return;
-            e.preventDefault();
-            void submit();
-            return;
-          }
-          if (markdown.handleKeyDown(e)) return;
-        }}
-        onKeyUp={(e) => {
-          const el = e.currentTarget;
-          m.syncMention(el.value, el.selectionStart ?? 0);
-        }}
-        onPaste={(e) => {
-          if (disabled) return;
-          const files = filesFromClipboard(e.clipboardData?.items);
+        compact={compact}
+        discussion
+        onSubmit={() => void submit()}
+        mentionCandidates={mentionCandidates}
+        renderMentions={({ items, activeIndex, onPick }) => (
+          <MentionList items={items.map((item) => ({ ...item, avatar_color: mentionCandidates.find((person) => person.id === item.id)?.avatar_color ?? "" }))}
+            activeIndex={activeIndex} onPick={onPick} />
+        )}
+        onPasteFiles={(clipboard) => {
+          if (disabled || sending) return false;
+          const files = filesFromClipboard(clipboard.items);
           if (files.length > 0) {
-            e.preventDefault();
             att.handleFiles(files);
+            return true;
           }
+          return false;
         }}
       />
 

@@ -1,10 +1,13 @@
-import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { useCurrentUser } from "@/store/currentUser";
 import { renderWithProviders } from "@/test/utils";
 import type { CommentRow, CommentThreadNode } from "./types";
 import { CommentThread } from "./CommentThread";
+import { editorFromTextbox, installEditorTestGeometry } from "@/features/_shared/markdown/editorTestUtils";
+
+beforeAll(installEditorTestGeometry);
 
 const mocks = vi.hoisted(() => ({ insert: vi.fn() }));
 
@@ -82,9 +85,11 @@ describe("Discussion thread replies", () => {
 
     await user.click(within(replyRowItem()).getByRole("button", { name: "Reply" }));
 
-    const box = screen.getByPlaceholderText("Write a reply…");
-    await user.type(box, "Fixing it now");
-    await user.click(within(box.parentElement as HTMLElement).getByRole("button", { name: "Reply" }));
+    const box = screen.getByRole("textbox", { name: "Write a reply…" });
+    act(() => { editorFromTextbox(box).commands.insertContent("Fixing it now"); });
+    const composer = box.closest("[data-comment-composer]");
+    if (!(composer instanceof HTMLElement)) throw new Error("Composer not found");
+    await user.click(within(composer).getByRole("button", { name: "Reply" }));
 
     await waitFor(() => expect(mocks.insert).toHaveBeenCalled());
     const payload = mocks.insert.mock.calls[0][0];
@@ -102,8 +107,10 @@ describe("Discussion thread replies", () => {
     renderWithProviders(<CommentThread thread={makeThread()} projectId="p1" ticketId="t1" onChanged={vi.fn()} />);
 
     await user.click(within(replyRowItem()).getByRole("button", { name: "Reply" }));
-    const box = screen.getByPlaceholderText("Write a reply…");
-    await user.type(box, "Send with Enter{Enter}");
+    const box = screen.getByRole("textbox", { name: "Write a reply…" });
+    act(() => { editorFromTextbox(box).commands.insertContent("Send with Enter"); });
+    await user.click(box);
+    await user.keyboard("{Enter}");
 
     await waitFor(() => expect(mocks.insert).toHaveBeenCalledTimes(1));
     expect(mocks.insert.mock.calls[0][0]).toMatchObject({ body: "Send with Enter", parent_id: "p1" });
@@ -114,12 +121,17 @@ describe("Discussion thread replies", () => {
     renderWithProviders(<CommentThread thread={makeThread()} projectId="p1" ticketId="t1" onChanged={vi.fn()} />);
 
     await user.click(within(replyRowItem()).getByRole("button", { name: "Reply" }));
-    const box = screen.getByPlaceholderText("Write a reply…");
-    await user.type(box, "First line");
+    const box = screen.getByRole("textbox", { name: "Write a reply…" });
+    act(() => { editorFromTextbox(box).commands.insertContent("First line"); });
+    await user.click(box);
+    act(() => {
+      const editor = editorFromTextbox(box);
+      editor.commands.setTextSelection(editor.state.doc.content.size - 1);
+    });
     await user.keyboard("{Shift>}{Enter}{/Shift}");
-    await user.type(box, "Second line");
+    act(() => { editorFromTextbox(box).commands.insertContent("Second line"); });
 
-    expect(box).toHaveValue("First line\nSecond line");
+    expect(editorFromTextbox(box).getMarkdown()).toBe("First line\nSecond line");
     expect(mocks.insert).not.toHaveBeenCalled();
   });
 

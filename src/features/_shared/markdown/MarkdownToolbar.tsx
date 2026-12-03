@@ -38,10 +38,12 @@ export function MarkdownToolbar({
   onFormat,
   disabled = false,
   className,
+  activeFormats = [],
 }: {
   onFormat: (format: MarkdownFormat) => void;
   disabled?: boolean;
   className?: string;
+  activeFormats?: MarkdownFormat[];
 }) {
   return (
     <div
@@ -58,8 +60,9 @@ export function MarkdownToolbar({
             type="button"
             variant="ghost"
             size="icon"
-            className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
+            className={cn("h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground", activeFormats.includes(format) && "bg-primary/15 text-primary")}
             aria-label={label}
+            aria-pressed={activeFormats.includes(format)}
             title={shortcut ? `${label} (${shortcut})` : label}
             disabled={disabled}
             onMouseDown={(event) => event.preventDefault()}

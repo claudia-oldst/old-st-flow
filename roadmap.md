@@ -72,3 +72,10 @@
 - [x] Render highlighted Markdown consistently; focused tests pass and mock narrow-screen visual checks show no page errors
 - [x] Enter sends Discussion messages; Shift+Enter inserts a newline without sending
 - [ ] Signed-in editor check — no managed SSO session; live tickets must not be modified for testing
+
+# Slack-style live text editor
+- [x] Shared live editor for Acceptance Criteria, Discussion, replies and edits; preserve Markdown and attachments
+- [x] Continue numbered/bullet lists on Shift+Enter while Enter submits Discussion
+- [x] Test formatting, Markdown round trips, mentions, Enter rules and unsupported-content preservation
+- [x] Verify desktop and 644×745 editors: formatted Discussion and replies send/read back; Acceptance Criteria saves/reopens in isolated mock data without page errors
+- [ ] Signed-in live editor check — external SSO session unavailable; live tickets must not be modified for testing

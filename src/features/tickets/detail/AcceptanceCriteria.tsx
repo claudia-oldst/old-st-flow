@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Sparkles, Edit3, Copy, Check, Info } from "lucide-react";
 import type { ProjectRole } from "@/lib/types";
 import { toast } from "sonner";
@@ -8,8 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MarkdownView } from "./MarkdownView";
-import { MarkdownToolbar } from "@/features/_shared/markdown/MarkdownToolbar";
-import { useMarkdownEditor } from "@/features/_shared/markdown/useMarkdownEditor";
+import { RichMarkdownEditor } from "@/features/_shared/markdown/RichMarkdownEditor";
 
 export function AcceptanceCriteria({
   ticketId,
@@ -37,19 +35,15 @@ export function AcceptanceCriteria({
   const qc = useQueryClient();
   const ready = !loading && !error && value !== undefined;
   const [editing, setEditing] = useState(false);
-  const [preview, setPreview] = useState(false);
   const [localValue, setLocalValue] = useState<string | null | undefined>(value);
   const [draft, setDraft] = useState(value ?? "");
   const [saving, setSaving] = useState(false);
   const [generating, setGenerating] = useState(false);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const markdown = useMarkdownEditor(textareaRef, draft, (change) => setDraft(change.value));
 
   useEffect(() => {
     setLocalValue(value);
     setDraft(value ?? "");
     setEditing(false);
-    setPreview(false);
   }, [value, ticketId]);
 
   const generate = async () => {
@@ -66,7 +60,6 @@ export function AcceptanceCriteria({
         return;
       }
       setDraft(next);
-      setPreview(false);
       toast.success("Draft generated — review and Save");
     } catch (e: any) {
       toast.error(e?.message ?? "Failed to generate");
@@ -89,7 +82,6 @@ export function AcceptanceCriteria({
     // optimistic: show immediately
     setLocalValue(next);
     setEditing(false);
-    setPreview(false);
     const { error } = await supabase
       .from("tickets")
       .update({ acceptance_criteria: next })
@@ -243,40 +235,11 @@ Ticket: ${ticketTitle}${epicLine}
           >
             <Sparkles className="h-3 w-3" /> {generating ? "Generating…" : "Generate"}
           </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setPreview((v) => !v)}
-            className="text-xs"
-          >
-            {preview ? "Edit" : "Preview"}
-          </Button>
         </div>
       </div>
-      {preview ? (
-        <div className="min-h-[320px] rounded-lg bg-white/[0.02] hairline p-4">
-          {draft.trim() ? (
-            <MarkdownView source={draft} />
-          ) : (
-            <div className="text-sm text-dimmer">Nothing to preview.</div>
-          )}
-        </div>
-      ) : (
-        <div className="overflow-hidden rounded-lg hairline bg-white/[0.02]">
-          <MarkdownToolbar
-            onFormat={markdown.applyFormat}
-            className="border-b border-border/60 bg-muted/20 px-2 py-1"
-          />
-          <Textarea
-            ref={textareaRef}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={markdown.handleKeyDown}
-            placeholder={"Markdown supported.\n\n- Given …\n- When …\n- Then …"}
-            className="min-h-[320px] rounded-none border-0 bg-transparent font-mono text-sm focus-visible:ring-0 focus-visible:ring-offset-0"
-          />
-        </div>
-      )}
+      <div className="rounded-lg hairline bg-muted/20 p-2">
+        <RichMarkdownEditor value={draft} onChange={setDraft} placeholder="Acceptance criteria…" disabled={saving || generating} />
+      </div>
       <div className="flex justify-end gap-2">
         <Button
           variant="ghost"
@@ -284,7 +247,6 @@ Ticket: ${ticketTitle}${epicLine}
           onClick={() => {
             setDraft(localValue ?? "");
             setEditing(false);
-            setPreview(false);
           }}
           disabled={saving}
         >
