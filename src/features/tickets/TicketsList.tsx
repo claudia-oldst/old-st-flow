@@ -3,10 +3,12 @@ import { ChevronsDownUp, ChevronsUpDown } from "lucide-react";
 import { useStatuses } from "@/features/statuses/useStatuses";
 import type { TicketRow } from "@/features/tickets/useProjectTickets";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { COLS, ColKey, GroupBy } from "./list/columns";
+import { COLS, ColKey, GroupBy, STORAGE_KEY } from "./list/columns";
 import type { ColumnDisplayPrefs } from "./useColumnDisplayPrefs";
 import { useTicketsSort } from "./list/useTicketsSort";
-import { useColumnResize } from "./list/useColumnResize";
+import { DataTable, type DataTableColumn } from "@/features/_shared/table/DataTable";
+import { useTableColumnResize } from "@/features/_shared/table/useTableColumnResize";
+import { Button } from "@/components/ui/button";
 import { useTicketsGrouping } from "./list/useTicketsGrouping";
 import { TicketsListHeader } from "./list/TicketsListHeader";
 import { TicketsGroupHeader } from "./list/TicketsGroupHeader";
@@ -105,7 +107,13 @@ export function TicketsList({
   }, [groupBy, extraCols, columnPrefs, columns]);
 
 
-  const { widthFor, totalWidth, onResizeStart } = useColumnResize(visibleCols);
+  const tableColumns: DataTableColumn[] = [
+    ...(selectionEnabled ? [{ key: "selection", header: null, width: 48, resizable: false }] : []),
+    ...visibleCols.map((key) => ({ key, header: COLS[key].label, width: COLS[key].default, minWidth: COLS[key].min })),
+    ...(extraColumns ?? []).map((column) => ({ key: column.key, header: column.header, width: column.width, resizable: false })),
+    ...(rowAction ? [{ key: "actions", header: null, width: 120, resizable: false }] : []),
+  ];
+  const sizing = useTableColumnResize(tableColumns, STORAGE_KEY);
 
   const drag = useEpicGroupDrag(groupBy === "epic" ? projectId : undefined, canEditEpics);
   const groups = useTicketsGrouping({ tickets, statuses, groupBy, epicOrder: drag.epicOrder });
@@ -123,9 +131,9 @@ export function TicketsList({
           <div className="flex justify-end -mb-1">
             <Tooltip>
               <TooltipTrigger asChild>
-                <button
+                <Button variant="ghost" size="icon"
                   onClick={toggleAll}
-                  className="h-7 w-7 rounded-md flex items-center justify-center text-dimmer hover:bg-white/[0.04] transition"
+                  className="h-7 w-7 text-dimmer hover:bg-surface-2 transition"
                   aria-label={allCollapsed ? "Expand all groups" : "Collapse all groups"}
                 >
                   {allCollapsed ? (
@@ -133,7 +141,7 @@ export function TicketsList({
                   ) : (
                     <ChevronsDownUp className="h-3.5 w-3.5" />
                   )}
-                </button>
+                </Button>
               </TooltipTrigger>
               <TooltipContent>{allCollapsed ? "Expand all groups" : "Collapse all groups"}</TooltipContent>
             </Tooltip>
@@ -169,20 +177,8 @@ export function TicketsList({
                 />
               )}
               {!isCollapsed && (
-                <div className="overflow-x-auto">
-                  <table
-                    className="text-sm table-fixed"
-                    style={{ width: Math.max(totalWidth + (extraColumns ?? []).reduce((n, c) => n + c.width, 0), 0), minWidth: "100%" }}
-                  >
-                    <colgroup>
-                      {selectionEnabled && <col style={{ width: 48 }} />}
-                      {visibleCols.map((k) => (
-                        <col key={k} style={{ width: widthFor(k) }} />
-                      ))}
-                      {extraColumns?.map((c) => <col key={c.key} style={{ width: c.width }} />)}
-                      {rowAction && <col style={{ width: 120 }} />}
-                    </colgroup>
-                    <TicketsListHeader
+                <DataTable columns={tableColumns} items={g.tickets} rowKey={(ticket) => ticket.id} sizing={sizing}
+                  renderHeader={() => <TicketsListHeader
                       visibleCols={visibleCols}
                       selectionEnabled={selectionEnabled}
                       ids={ids}
@@ -190,12 +186,13 @@ export function TicketsList({
                       onToggleSelectAll={onToggleSelectAll}
                       sort={sort}
                       toggleSort={toggleSort}
-                      onResizeStart={onResizeStart}
+                      onResizeStart={sizing.onResizeStart}
+                      widthFor={sizing.widthFor}
+                      onResize={sizing.resize}
                       trailing={!!rowAction}
                       extra={extraColumns}
-                    />
-                    <tbody>
-                      {g.tickets.map((t) => (
+                    />}
+                  renderRow={(t) => (
                         <TicketsListRow
                           key={`${g.key}-${t.id}`}
                           t={t}
@@ -215,10 +212,8 @@ export function TicketsList({
                           ticketHoverPreview={ticketHoverPreview}
                         />
 
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      )}
+                />
               )}
             </div>
           );

@@ -5,20 +5,21 @@ import { EpicReviewCard } from "@/features/_shared/estimate-ui/EpicReviewCard";
 import { computeEpicTotals, resolveChartRange } from "./epic-change/useEpicChange";
 import { EpicChangeRow } from "./EpicChangeRow";
 import { historyRange } from "@/features/_shared/review-list/reviewList";
-import { columnHeaders, type ReviewColumn } from "@/features/_shared/review-list/useHiddenColumns";
+import { reviewTableColumns, type ReviewColumn } from "@/features/_shared/review-list/useHiddenColumns";
+import { DataTable } from "@/features/_shared/table/DataTable";
 
 export const CHANGE_COLUMNS: ReviewColumn[] = [
-  { key: "ticket", label: "Ticket", locked: true },
+  { key: "ticket", label: "Ticket", locked: true, width: 100, minWidth: 90 },
   { key: "disc", label: "Disc." },
   { key: "prev", label: "Prev", align: "right" },
   { key: "new", label: "New", align: "right" },
   { key: "delta", label: "Δ", align: "right" },
-  { key: "reason", label: "Reason" },
-  { key: "requester", label: "Requester" },
+  { key: "reason", label: "Reason", width: 260, minWidth: 160 },
+  { key: "requester", label: "Requester", width: 180, minWidth: 120 },
   { key: "when", label: "When" },
   { key: "status", label: "Status" },
   { key: "approved", label: "Approved" },
-  { key: "actions", label: "Actions", align: "right", locked: true },
+  { key: "actions", label: "Actions", align: "right", locked: true, width: 200, minWidth: 190 },
 ];
 
 interface EpicTicket {
@@ -108,11 +109,10 @@ export function EpicChangeCard({
       chartData={chartData}
       defaultOpen={defaultOpen}
       analytics={analytics}
-      hiddenCols={hiddenCols}
-      itemCount={changes.length}
-      columns={columnHeaders(CHANGE_COLUMNS)}
-      renderRows={(start, end) =>
-        changes.slice(start, end).map((c) => (
+    >
+      <DataTable columns={reviewTableColumns(CHANGE_COLUMNS, hiddenCols)} items={changes} rowKey={(change) => change.id}
+        storageKey="pulse:estimate-revisions:column-widths"
+        renderRow={(c) => (
           <EpicChangeRow
             key={c.id}
             change={c}
@@ -120,8 +120,8 @@ export function EpicChangeCard({
             onReject={onReject}
             onOpenTicket={onOpenTicket}
           />
-        ))
-      }
-    />
+        )}
+      />
+    </EpicReviewCard>
   );
 }

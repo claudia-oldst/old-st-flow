@@ -31,6 +31,8 @@ const SORT_OPTIONS: Array<{ value: ReviewSort; label: string }> = [
 ];
 import { useEpicDiscounts } from "@/features/discounts/useEpicDiscounts";
 import { discountTotalsByEpic, sumTotals } from "@/features/discounts/applyDiscounts";
+import { ListPagination } from "@/components/ListPagination";
+import { paginateReviewRows } from "@/features/_shared/review-list/reviewPagination";
 
 const STATUS_OPTIONS = [
   { value: "pending", label: "Pending" },
@@ -55,6 +57,7 @@ export function ProjectChangeRequestTickets({ projectId }: { projectId: string }
   const [groupBy, setGroupBy] = useState<ReviewGroupBy>(DEFAULT_REVIEW_GROUP);
   const [sort, setSort] = useState<ReviewSort>("newest");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [hiddenCols, setHiddenCols] = useHiddenColumns("pulse:change-requests:hidden-cols");
   const hiddenPos = hiddenPositions(CR_COLUMNS, hiddenCols);
   const [addOpen, setAddOpen] = useState(false);
@@ -109,12 +112,15 @@ export function ProjectChangeRequestTickets({ projectId }: { projectId: string }
     }));
   }, [crTickets, statusFilter, range.from, range.to, search, sort]);
 
+  useEffect(() => { setPage(1); }, [projectId, statusFilter, range.from, range.to, search, sort, groupBy]);
+  const rowsPage = paginateReviewRows(filteredCRs, groupBy, page);
+
   const otherGroups = useMemo(
-    () => groupBy === "epic" ? [] : groupReviewItems(filteredCRs, groupBy, (t) => ({
+    () => groupBy === "epic" ? [] : groupReviewItems(rowsPage.items, groupBy, (t) => ({
       epicKey: "", epicName: "", epicRank: 0, status: t.cr_approval ?? "pending",
       requesterId: null, requesterName: "",
     })),
-    [filteredCRs, groupBy],
+    [rowsPage.items, groupBy],
   );
 
   const groups = useMemo(() => {
@@ -225,7 +231,7 @@ export function ProjectChangeRequestTickets({ projectId }: { projectId: string }
           {groupBy !== "epic" && otherGroups.map((g) => (
             <EpicCRCard
               key={g.key} epicKey={g.key} epicName={g.title}
-              baselineTickets={[]} filteredCRs={g.items} allCRs={g.items}
+              baselineTickets={[]} filteredCRs={g.items} allCRs={groupBy === "none" ? filteredCRs : g.items}
               canReview={canReview} onApprove={handleApprove} onReject={handleReject}
               onOpenTicket={(t) => setOpenTicket(t)} defaultOpen analytics="none" hiddenCols={hiddenPos}
             />
@@ -256,6 +262,11 @@ export function ProjectChangeRequestTickets({ projectId }: { projectId: string }
           })}
         </div>
       )}
+
+      {groupBy === "none" && rowsPage.total > rowsPage.pageSize && <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="text-xs text-dimmer">Showing {rowsPage.start + 1}–{Math.min(rowsPage.start + rowsPage.pageSize, rowsPage.total)} of {rowsPage.total}</div>
+        <ListPagination page={rowsPage.page} total={rowsPage.total} pageSize={rowsPage.pageSize} onChange={setPage} />
+      </div>}
 
       <AddTicketsDialog
         open={addOpen}

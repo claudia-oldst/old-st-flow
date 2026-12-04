@@ -15,6 +15,7 @@ import type { ExtraColumn } from "./extraColumns";
 import { TicketLabelsCell } from "@/features/labels/TicketLabelsCell";
 import { TicketHoverPreview } from "../TicketHoverPreview";
 import { TicketMentionsCell } from "@/features/mentions/TicketMentionsCell";
+import { DataTableRow, DataTableCell } from "@/features/_shared/table/DataTable";
 
 export function TicketsListRow({
   t,
@@ -227,16 +228,16 @@ export function TicketsListRow({
 
   return (
     <>
-      <tr
+      <DataTableRow
         key={`${groupKey}-${t.id}`}
         onClick={() => onOpen(t)}
         className={cn(
-          "group/row cursor-pointer transition hairline-b last:border-b-0",
-          selected ? "bg-accent/10 hover:bg-accent/15" : "hover:bg-white/[0.02]"
+          "cursor-pointer",
+          selected && "bg-accent/10 hover:bg-accent/15"
         )}
       >
         {selectionEnabled && (
-          <td
+          <DataTableCell
             className="px-4 align-middle cursor-pointer hover:bg-accent/10"
             onClick={(e) => {
               e.stopPropagation();
@@ -254,15 +255,14 @@ export function TicketsListRow({
               }}
               className="h-4 w-4 rounded border-border bg-transparent accent-accent cursor-pointer align-middle"
             />
-          </td>
+          </DataTableCell>
         )}
         {visibleCols.map((k) => {
           const c = COLS[k];
           return (
-            <td
+            <DataTableCell
               key={k}
               className={cn(
-                "px-4 py-3 align-middle overflow-hidden",
                 k === "labels" && "px-2 py-2",
                 c.align === "right" && "text-right"
               )}
@@ -274,20 +274,20 @@ export function TicketsListRow({
               }
             >
               {renderCell(k)}
-            </td>
+            </DataTableCell>
           );
         })}
         {extra?.map((c) => (
-          <td key={c.key} className={cn("px-1 py-2 align-middle", c.cellClassName)} onClick={(e) => e.stopPropagation()}>
+          <DataTableCell key={c.key} className={cn("px-1 py-2", c.cellClassName)} onClick={(e) => e.stopPropagation()}>
             {c.cell(t)}
-          </td>
+          </DataTableCell>
         ))}
         {action !== undefined && (
-          <td className="px-4 py-2 align-middle text-right" onClick={(e) => e.stopPropagation()}>
+          <DataTableCell className="py-2 text-right" onClick={(e) => e.stopPropagation()}>
             {action}
-          </td>
+          </DataTableCell>
         )}
-      </tr>
+      </DataTableRow>
       {logOpen && (
         <LogTimeWithCapacityCheck
           open={logOpen}

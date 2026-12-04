@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { DataTableColumn } from "@/features/_shared/table/DataTable";
 
 /** Per-tab hidden column keys, remembered in this browser. */
 export function useHiddenColumns(storageKey: string) {
@@ -11,16 +12,14 @@ export function useHiddenColumns(storageKey: string) {
   return [hidden, setHidden] as const;
 }
 
-export interface ReviewColumn { key: string; label: string; align?: "left" | "right"; locked?: boolean }
+export interface ReviewColumn { key: string; label: string; align?: "left" | "right"; locked?: boolean; width?: number; minWidth?: number }
 
-/** 1-based positions of hidden columns, for the card's nth-child hiding. */
+/** Compatibility with portal callers; resolve positions to stable IDs before rendering. */
 export const hiddenPositions = (cols: ReviewColumn[], hidden: string[]) =>
   cols.map((c, i) => (!c.locked && hidden.includes(c.key) ? i + 1 : 0)).filter(Boolean);
 
-export const columnHeaders = (cols: ReviewColumn[]) =>
-  cols.map((c, i) => (
-    <th key={c.key}
-      className={`${c.align === "right" ? "text-right" : "text-left"} font-medium ${i === 0 || i === cols.length - 1 ? "px-3" : "px-2"} py-2`}>
-      {c.label}
-    </th>
-  ));
+export const reviewTableColumns = (cols: ReviewColumn[], hidden: number[] = []): DataTableColumn[] =>
+  cols.filter((column, i) => column.locked || !hidden.includes(i + 1)).map((column) => ({
+    key: column.key, label: column.label, header: column.label, align: column.align,
+    width: column.width ?? 120, minWidth: column.minWidth ?? 80,
+  }));

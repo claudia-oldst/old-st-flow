@@ -104,3 +104,12 @@
 - [x] Retired the app-posted "Bug ticket logged" message (the trigger records it now); typed activity query; pending SQL removed
 - [ ] Separate approval: fill in 22 existing labels and move 86 old bug messages into activity
 - [ ] Signed-in check with real data — blocked by external sign-in
+
+# Shared platform tables
+- [x] Audit platform lists: Tickets/Feedback/Roadmap already share TicketsList; review tables and Discounts are migration candidates
+- [x] Extract shared table presentation and generic column resizing; adapt Tickets/Feedback/Roadmap
+- [x] Migrate Change Requests and Estimate Revisions while retaining graphs and approvals; remove six-row paging and use 600-row ungrouped pages
+- [x] Migrate Discounts while preserving filters, sorting, inline editing and management rights
+- [x] Verify 72 focused tests and desktop/644×745 sample-data interactions: review pagination/graphs/column visibility/resizing, ticket opening/CR approval readback, Discount save/reopen/cancel/sort, Roadmap selection and sprint cells; preview build OK
+- [x] Document shared architecture and intentional exceptions: billing/admin matrices, portal expanded epic panels, health visualisations and print reports; CSV preview remains a specialised bounded import preview
+- [ ] Real signed-in verification — user-managed Supabase cannot mint a managed SSO session; no live data changed

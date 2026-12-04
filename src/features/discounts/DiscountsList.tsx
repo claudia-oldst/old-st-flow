@@ -1,5 +1,6 @@
+import { DataTable, DataTableRow, DataTableCell, type DataTableColumn } from "@/features/_shared/table/DataTable";
 import { useMemo, useState } from "react";
-import { Trash2, Pencil, Check, X, ArrowUp, ArrowDown } from "lucide-react";
+import { Trash2, Pencil, Check, X } from "lucide-react";
 import { MultiSelectFilter } from "@/features/_shared/filters/MultiSelectFilter";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
@@ -68,17 +69,6 @@ export function DiscountsList({ projectId, epics, canManage }: Props) {
       .sort((a, b) => { const x = val(a), y = val(b); return (x < y ? -1 : x > y ? 1 : 0) * sort.dir; });
   }, [discounts, epics, sort, epicFilter, discFilter]);
 
-  const head = (key: SortKey, label: string, cls: string) => (
-    <button
-      type="button"
-      onClick={() => setSort((s) => (s.key === key ? { key, dir: s.dir === 1 ? -1 : 1 } : { key, dir: 1 }))}
-      className={cn("inline-flex items-center gap-1 uppercase hover:text-foreground", cls, sort.key === key && "text-foreground")}
-    >
-      {label}
-      {sort.key === key && (sort.dir === 1 ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />)}
-    </button>
-  );
-
   if (discounts.length === 0) {
     return (
       <div className="glass rounded-2xl p-5 text-sm text-dim text-center">
@@ -99,37 +89,41 @@ export function DiscountsList({ projectId, epics, canManage }: Props) {
     setEditingId(null);
   };
 
+  const columns: DataTableColumn[] = [
+    { key: "epic", header: "Epic", width: 180, minWidth: 100 },
+    { key: "discipline", header: "Discipline", width: 150, minWidth: 120 },
+    { key: "hours", header: "Hours", width: 110, minWidth: 90, align: "right" },
+    { key: "reason", header: "Reason", width: 320, minWidth: 160 },
+    { key: "date", header: "Applies from", width: 160, minWidth: 140, align: "right" },
+    ...(canManage ? [{ key: "actions", header: "Actions", width: 90, minWidth: 90 }] : []),
+  ];
+  columns.forEach((column) => {
+    if (column.key === "actions") return;
+    const key = column.key as SortKey;
+    column.label = String(column.header);
+    column.onSort = () => setSort((s) => ({ key, dir: s.key === key && s.dir === 1 ? -1 : 1 }));
+    column.sortDirection = sort.key === key ? (sort.dir === 1 ? "asc" : "desc") : undefined;
+  });
+
   return (
     <div className="glass rounded-2xl overflow-hidden">
-      <div className="flex items-center justify-end gap-2 px-4 py-2 border-b border-white/5">
+      <div className="flex items-center justify-end gap-2 px-4 py-2 border-b border-border/40">
         <MultiSelectFilter label="Epic" options={epicOptions} selected={epicFilter ?? epicOptions.map((o) => o.value)} onChange={setEpicFilter} searchable />
         <MultiSelectFilter label="Discipline" options={discOptions} selected={discFilter ?? discOptions.map((o) => o.value)} onChange={setDiscFilter} />
       </div>
-      <div className="flex items-center gap-3 px-4 py-2 border-b border-white/5 text-[10px] uppercase tracking-wider text-dimmer">
-        <div className="flex-1">{head("epic", "Epic", "")}</div>
-        <div className="w-24">{head("discipline", "Discipline", "")}</div>
-        <div className="w-20 text-right">{head("hours", "Hours", "justify-end w-full")}</div>
-        <div className="flex-[2]">{head("reason", "Reason", "")}</div>
-        <div className="w-28 text-right">{head("date", "Applies from", "justify-end w-full")}</div>
-        {canManage && <div className="w-16" />}
-      </div>
-      <div className="divide-y divide-white/5">
-        {visible.length === 0 && (
-          <div className="px-4 py-4 text-xs text-dim text-center">No discounts match these filters.</div>
-        )}
-        {visible.map((d) => {
+      <DataTable columns={columns} items={visible} rowKey={(discount) => discount.id} storageKey="pulse:discounts:column-widths"
+        empty={<DataTableRow><DataTableCell colSpan={columns.length} className="py-4 text-dim text-center">No discounts match these filters.</DataTableCell></DataTableRow>}
+        renderRow={(d) => {
           const isEditing = editingId === d.id;
           return (
-            <div
-              key={d.id}
-              className="flex items-center gap-3 px-4 py-2 hover:bg-white/[0.02] text-xs"
-            >
-              <div className="flex-1 truncate">{epicName(d.epic_id)}</div>
-              <div className="w-24 text-dim">{disciplineLabel[d.discipline]}</div>
-              <div className="w-20 text-right font-mono text-health-bad">
+            <DataTableRow>
+              <DataTableCell columnKey="epic"><span className="truncate block" title={epicName(d.epic_id)}>{epicName(d.epic_id)}</span></DataTableCell>
+              <DataTableCell columnKey="discipline" className="text-dim">{disciplineLabel[d.discipline]}</DataTableCell>
+              <DataTableCell columnKey="hours" className="text-right font-mono text-health-bad">
                 {isEditing ? (
                   <Input
                     type="number"
+                    aria-label="Discount hours"
                     value={editHours}
                     onChange={(e) => setEditHours(e.target.value)}
                     className="h-6 text-xs font-mono text-right"
@@ -137,10 +131,11 @@ export function DiscountsList({ projectId, epics, canManage }: Props) {
                 ) : (
                   <>−{formatHours(d.hours)}</>
                 )}
-              </div>
-              <div className="flex-[2] text-dim">
+              </DataTableCell>
+              <DataTableCell columnKey="reason" className="text-dim">
                 {isEditing ? (
                   <Input
+                    aria-label="Discount reason"
                     value={editReason}
                     onChange={(e) => setEditReason(e.target.value)}
                     className="h-6 text-xs"
@@ -150,8 +145,8 @@ export function DiscountsList({ projectId, epics, canManage }: Props) {
                     {d.reason}
                   </span>
                 )}
-              </div>
-              <div className="w-28 text-right text-dimmer font-mono">
+              </DataTableCell>
+              <DataTableCell columnKey="date" className="text-right text-dimmer font-mono">
                 {canManage ? (
                   <Popover>
                     <PopoverTrigger asChild>
@@ -182,12 +177,12 @@ export function DiscountsList({ projectId, epics, canManage }: Props) {
                 ) : (
                   format(new Date(d.applied_at ?? d.created_at), "d MMM yyyy")
                 )}
-              </div>
+              </DataTableCell>
               {canManage && (
-                <div className="w-16 flex items-center justify-end gap-1">
+                <DataTableCell columnKey="actions"><div className="flex items-center justify-end gap-1">
                   {isEditing ? (
                     <>
-                      <Button
+                      <Button aria-label="Save discount" title="Save discount"
                         size="icon"
                         variant="ghost"
                         className="h-6 w-6 text-health-good"
@@ -196,7 +191,7 @@ export function DiscountsList({ projectId, epics, canManage }: Props) {
                       >
                         <Check className="h-3 w-3" />
                       </Button>
-                      <Button
+                      <Button aria-label="Cancel editing" title="Cancel editing"
                         size="icon"
                         variant="ghost"
                         className="h-6 w-6"
@@ -207,7 +202,7 @@ export function DiscountsList({ projectId, epics, canManage }: Props) {
                     </>
                   ) : (
                     <>
-                      <Button
+                      <Button aria-label="Edit discount" title="Edit discount"
                         size="icon"
                         variant="ghost"
                         className="h-6 w-6"
@@ -215,7 +210,7 @@ export function DiscountsList({ projectId, epics, canManage }: Props) {
                       >
                         <Pencil className="h-3 w-3" />
                       </Button>
-                      <Button
+                      <Button aria-label="Delete discount" title="Delete discount"
                         size="icon"
                         variant="ghost"
                         className="h-6 w-6 text-dimmer hover:text-health-bad"
@@ -226,12 +221,12 @@ export function DiscountsList({ projectId, epics, canManage }: Props) {
                       </Button>
                     </>
                   )}
-                </div>
+                </div></DataTableCell>
               )}
-            </div>
+            </DataTableRow>
           );
-        })}
-      </div>
+        }}
+      />
     </div>
   );
 }

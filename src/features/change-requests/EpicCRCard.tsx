@@ -6,18 +6,19 @@ import { crEstimate, computeCRTotals } from "./epic-cr/useEpicCR";
 import { useCRDeciderNames } from "./epic-cr/useCRDeciderNames";
 import { EpicCRRow } from "./EpicCRRow";
 import { historyRange } from "@/features/_shared/review-list/reviewList";
-import { columnHeaders, type ReviewColumn } from "@/features/_shared/review-list/useHiddenColumns";
+import { reviewTableColumns, type ReviewColumn } from "@/features/_shared/review-list/useHiddenColumns";
+import { DataTable, DataTableCell, DataTableRow } from "@/features/_shared/table/DataTable";
 
 export const crColumns = (withCost: boolean): ReviewColumn[] => [
-  { key: "id", label: "Ticket ID", locked: true },
-  { key: "title", label: "Ticket" },
+  { key: "id", label: "Ticket ID", locked: true, width: 100, minWidth: 90 },
+  { key: "title", label: "Ticket", width: 320, minWidth: 160 },
   { key: "fe", label: "FE", align: "right" },
   { key: "be", label: "BE", align: "right" },
   ...(withCost ? [{ key: "cost", label: "Cost est.", align: "right" as const }] : []),
   { key: "created", label: "Created" },
   { key: "status", label: "Status" },
-  { key: "approved", label: "Approved" },
-  { key: "actions", label: "Actions", align: "right", locked: true },
+  { key: "approved", label: "Approved", width: 160, minWidth: 120 },
+  { key: "actions", label: "Actions", align: "right", locked: true, width: 200, minWidth: 190 },
 ];
 
 interface Props {
@@ -48,7 +49,7 @@ export function EpicCRCard({
   discountHours = 0,
   ratePerHour, analytics, hiddenCols,
 }: Props) {
-
+  const columns = reviewTableColumns(crColumns(ratePerHour !== undefined), hiddenCols);
 
   const deciderIds = useMemo(
     () => allCRs
@@ -103,18 +104,15 @@ export function EpicCRCard({
       chartData={chartData}
       defaultOpen={defaultOpen}
       analytics={analytics}
-      hiddenCols={hiddenCols}
-      itemCount={filteredCRs.length}
-      columns={columnHeaders(crColumns(ratePerHour !== undefined))}
-      emptyRow={
-        <tr>
-          <td colSpan={ratePerHour !== undefined ? 9 : 8} className="px-3 py-6 text-center text-dimmer">
+    >
+      <DataTable columns={columns} items={filteredCRs} rowKey={(ticket) => ticket.id}
+        storageKey={ratePerHour !== undefined ? "pulse:portal-cr:column-widths" : "pulse:change-requests:column-widths"}
+        empty={<DataTableRow>
+          <DataTableCell colSpan={columns.length} className="py-6 text-center text-dimmer">
             No CRs match the current filters.
-          </td>
-        </tr>
-      }
-      renderRows={(start, end) =>
-        filteredCRs.slice(start, end).map((t) => (
+          </DataTableCell>
+        </DataTableRow>}
+        renderRow={(t) => (
           <EpicCRRow
             key={t.id}
             ticket={t}
@@ -126,8 +124,8 @@ export function EpicCRCard({
             onReject={onReject}
             onOpenTicket={onOpenTicket}
           />
-        ))
-      }
-    />
+        )}
+      />
+    </EpicReviewCard>
   );
 }

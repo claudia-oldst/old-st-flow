@@ -1,3 +1,4 @@
+import { DataTableRow, DataTableCell } from "@/features/_shared/table/DataTable";
 import { format } from "date-fns";
 import { Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,53 +23,53 @@ export function EpicCRRow({
   onApprove, onReject, onOpenTicket,
 }: Props) {
   return (
-    <tr className="border-t border-white/5 hover:bg-white/[0.02]">
-      <td className="px-3 py-2 font-mono text-[11px]">
-        <button
+    <DataTableRow>
+      <DataTableCell columnKey="id" className="font-mono text-xs">
+        <Button variant="ghost" size="sm"
           type="button"
           onClick={() => onOpenTicket?.(t)}
-          className="text-foreground hover:text-primary transition"
+          className="h-auto p-0 text-xs font-mono text-foreground hover:text-primary hover:bg-transparent transition"
         >
           {t.formatted_id}
-        </button>
-      </td>
-      <td className="px-2 py-2 max-w-[420px]">
+        </Button>
+      </DataTableCell>
+      <DataTableCell columnKey="title" className="max-w-[420px]">
         <span className="truncate block" title={t.title}>{t.title}</span>
-      </td>
-      <td className="px-2 py-2 text-right font-mono text-dim">
+      </DataTableCell>
+      <DataTableCell columnKey="fe" className="text-right font-mono text-dim">
         {t.ticket_type === "Proj" ? "—" : formatHours(t.current_fe_estimate)}
-      </td>
-      <td className="px-2 py-2 text-right font-mono text-dim">
+      </DataTableCell>
+      <DataTableCell columnKey="be" className="text-right font-mono text-dim">
         {t.ticket_type === "Proj"
           ? formatHours(t.current_project_estimate)
           : formatHours(t.current_be_estimate)}
-      </td>
+      </DataTableCell>
       {ratePerHour !== undefined && (
-        <td className="px-2 py-2 text-right font-mono text-dim">
+        <DataTableCell columnKey="cost" className="text-right font-mono text-dim">
           {formatGBP(
             (t.ticket_type === "Proj"
               ? Number(t.current_project_estimate)
               : Number(t.current_fe_estimate) + Number(t.current_be_estimate)
             ) * ratePerHour,
           )}
-        </td>
+        </DataTableCell>
       )}
-      <td className="px-2 py-2 text-dimmer whitespace-nowrap">
+      <DataTableCell columnKey="created" className="text-dimmer whitespace-nowrap">
         {format(new Date(t.created_at), "d MMM")}
-      </td>
+      </DataTableCell>
 
-      <td className="px-2 py-2"><StatusBadge status={t.cr_approval} /></td>
-      <td className="px-2 py-2 text-dimmer whitespace-nowrap">
+      <DataTableCell columnKey="status" className=""><StatusBadge status={t.cr_approval} /></DataTableCell>
+      <DataTableCell columnKey="approved" className="text-dimmer whitespace-nowrap">
         {t.cr_approval === "approved" && t.cr_decided_at ? (
           <div className="flex flex-col leading-tight">
             <span>{format(new Date(t.cr_decided_at), "d MMM")}</span>
             {t.cr_decided_by === null ? (
-              <span className="text-[10px] text-health-good font-mono" title="Approved by client">
+              <span className="text-xs text-health-good font-mono" title="Approved by client">
                 Client
               </span>
             ) : (
               <span
-                className="text-[10px] text-dim truncate max-w-[140px]"
+                className="text-xs text-dim truncate max-w-[140px]"
                 title={memberNames[t.cr_decided_by] ?? ""}
               >
                 {memberNames[t.cr_decided_by] ?? "…"}
@@ -76,8 +77,8 @@ export function EpicCRRow({
             )}
           </div>
         ) : "—"}
-      </td>
-      <td className="px-3 py-2 text-right">
+      </DataTableCell>
+      <DataTableCell columnKey="actions" className="text-right">
         {canReview && t.cr_approval === "pending" ? (
           <div className="inline-flex items-center gap-1">
             <Button
@@ -100,9 +101,9 @@ export function EpicCRRow({
             )}
           </div>
         ) : (
-          <span className="text-dimmer text-[10px]">—</span>
+          <span className="text-dimmer text-xs">—</span>
         )}
-      </td>
-    </tr>
+      </DataTableCell>
+    </DataTableRow>
   );
 }

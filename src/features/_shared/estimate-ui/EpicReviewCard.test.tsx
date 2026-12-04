@@ -1,32 +1,39 @@
-import { describe, it, expect } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi, afterEach } from "vitest";
+import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import { EpicReviewCard } from "./EpicReviewCard";
+import { DataTable } from "@/features/_shared/table/DataTable";
+import { Button } from "@/components/ui/button";
 
-const rows = (start: number, end: number) =>
-  Array.from({ length: 10 }, (_, i) => i).slice(start, end).map((i) => (
-    <tr key={i}><td>row-{i}</td></tr>
-  ));
+afterEach(cleanup);
 
 describe("EpicReviewCard", () => {
-  it("shows 6 rows per page and pages to the rest", () => {
+  it("allows opening the tenth review without inner pagination", () => {
+    const onOpen = vi.fn();
     render(
       <EpicReviewCard projectAcronym="COU" epicName="Epic A" subtitle="x"
         totals={{ original: 1, current: 2, projected: 3, actual: 4 }}
-        chartData={[]} defaultOpen columns={<th>Ticket</th>} itemCount={10} renderRows={rows} />,
+        chartData={[]} defaultOpen>
+        <DataTable columns={[{ key: "ticket", header: "Ticket", width: 200 }]}
+          items={Array.from({ length: 10 }, (_, i) => ({ id: `revision-${i + 1}` }))} rowKey={(row) => row.id}
+          renderCell={(row) => <Button onClick={() => onOpen(row.id)}>Open {row.id}</Button>} />
+      </EpicReviewCard>,
     );
-    expect(screen.getByText("row-5")).toBeTruthy();
-    expect(screen.queryByText("row-6")).toBeNull();
-    expect(screen.getByText("Showing 1–6 of 10")).toBeTruthy();
-    fireEvent.click(screen.getByText("2"));
-    expect(screen.getByText("row-9")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Open revision-10" }));
+    expect(onOpen).toHaveBeenCalledExactlyOnceWith("revision-10");
   });
-  it("shows the empty row when there are no items", () => {
+  it("retains the table's actions after collapsing and reopening", () => {
+    const onOpen = vi.fn();
     render(
       <EpicReviewCard projectAcronym="COU" epicName="Epic A" subtitle="x"
         totals={{ original: 0, current: 0, projected: 0, actual: 0 }}
-        chartData={[]} defaultOpen columns={<th>Ticket</th>} itemCount={0}
-        emptyRow={<tr><td>No CRs</td></tr>} renderRows={() => null} />,
+        chartData={[]} defaultOpen analytics="none">
+        <Button onClick={onOpen}>Open review</Button>
+      </EpicReviewCard>,
     );
-    expect(screen.getByText("No CRs")).toBeTruthy();
+    const toggle = screen.getByRole("button", { name: /Epic A/ });
+    fireEvent.click(toggle);
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole("button", { name: "Open review" }));
+    expect(onOpen).toHaveBeenCalledOnce();
   });
 });

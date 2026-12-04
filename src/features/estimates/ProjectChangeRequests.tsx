@@ -28,6 +28,7 @@ import {
   type ReviewGroupBy, type ReviewSort,
 } from "@/features/_shared/review-list/reviewList";
 import { CHANGE_COLUMNS } from "@/features/estimates/EpicChangeCard";
+import { paginateReviewRows } from "@/features/_shared/review-list/reviewPagination";
 
 const SORT_OPTIONS: Array<{ value: ReviewSort; label: string }> = [
   { value: "newest", label: "Newest first" },
@@ -63,6 +64,7 @@ export function ProjectChangeRequests({ projectId }: { projectId: string }) {
   const [groupBy, setGroupBy] = useState<ReviewGroupBy>(DEFAULT_REVIEW_GROUP);
   const [sort, setSort] = useState<ReviewSort>("newest");
   const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
   const [hiddenCols, setHiddenCols] = useHiddenColumns("pulse:estimate-revisions:hidden-cols");
   const hiddenPos = hiddenPositions(CHANGE_COLUMNS, hiddenCols);
   const [openTicketId, setOpenTicketId] = useState<string | null>(null);
@@ -131,27 +133,30 @@ export function ProjectChangeRequests({ projectId }: { projectId: string }) {
     }));
   }, [projectChanges, statusFilter, effectiveRequester, range.from, range.to, search, sort]);
 
+  const rowsPage = paginateReviewRows(matching, groupBy, page);
+
   const epicGroups = useMemo(() => {
     const rank = new Map(epics.map((e, i) => [`e:${e.id}`, i]));
     return buildChangeRequestGroups({ matching, projectChanges, projects, epics })
       .sort((a, b) => (rank.get(a.key) ?? 1e9) - (rank.get(b.key) ?? 1e9));
   }, [matching, projects, epics, projectChanges]);
   const otherGroups = useMemo(
-    () => groupBy === "epic" ? [] : groupReviewItems(matching, groupBy, (c) => ({
+    () => groupBy === "epic" ? [] : groupReviewItems(rowsPage.items, groupBy, (c) => ({
       epicKey: "", epicName: "", epicRank: 0, status: c.status,
       requesterId: c.user_id, requesterName: c.requester?.name ?? "Unknown",
     })),
-    [matching, groupBy],
+    [rowsPage.items, groupBy],
   );
   const groups = groupBy === "epic" ? epicGroups : otherGroups;
 
-  const [page, setPage] = useState(1);
-  const pageSize = PAGE_SIZES.epicChangesPage;
+  const pageSize = groupBy === "none" ? rowsPage.pageSize : PAGE_SIZES.epicChangesPage;
+  const total = groupBy === "none" ? matching.length : groups.length;
+  const effectivePage = Math.min(page, Math.max(1, Math.ceil(total / pageSize)));
   useEffect(() => {
     setPage(1);
-  }, [statusFilter, effectiveRequester.join(","), range.from.getTime(), range.to.getTime(), groupBy, search]);
-  const pagedEpics = epicGroups.slice((page - 1) * pageSize, page * pageSize);
-  const pagedOthers = otherGroups.slice((page - 1) * pageSize, page * pageSize);
+  }, [projectId, statusFilter, effectiveRequester.join(","), range.from.getTime(), range.to.getTime(), groupBy, search, sort]);
+  const pagedEpics = epicGroups.slice((effectivePage - 1) * pageSize, effectivePage * pageSize);
+  const pagedOthers = groupBy === "none" ? otherGroups : otherGroups.slice((effectivePage - 1) * pageSize, effectivePage * pageSize);
 
   const {
     rejectTarget,
@@ -228,12 +233,12 @@ export function ProjectChangeRequests({ projectId }: { projectId: string }) {
               />
             ))}
           </div>
-          {groups.length > pageSize && (
+          {total > pageSize && (
             <div className="mt-4 flex items-center justify-between gap-3 flex-wrap">
-              <div className="text-[11px] text-dimmer">
-                Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, groups.length)} of {groups.length} groups
+              <div className="text-xs text-dimmer">
+                Showing {(effectivePage - 1) * pageSize + 1}–{Math.min(effectivePage * pageSize, total)} of {total}{groupBy !== "none" ? " groups" : ""}
               </div>
-              <ListPagination page={page} total={groups.length} pageSize={pageSize} onChange={setPage} />
+              <ListPagination page={effectivePage} total={total} pageSize={pageSize} onChange={setPage} />
             </div>
           )}
         </>
