@@ -2,29 +2,35 @@
 
 ## What you get
 
-Each ticket's Discussion shows what happened to the ticket alongside the messages, in time order, with a switch at the top:
+Each ticket's Discussion shows what happened to the ticket alongside the messages, in one feed in time order. There is no switch or filter: everyone always sees everything.
 
 ```text
-Discussion  12                         [ All ] [ Comments ] [ Activity ]
+Discussion  12
 ------------------------------------------------------------------------
  o  Claudia converted FB-14 to Bug APP-042                     Mon 09:12
  o  Claudia added label  (•) Backend                           Mon 09:13
 (RG) Reg                                                       Mon 10:02
      Can you check the console error on Safari?
+     (GI) Gino  (reply)                                        Mon 11:20
+          Reproduced, fixing the endpoint now
  o  Gino changed FE status  To do -> In progress               Mon 10:40
     Overall status  Backlog -> In progress
  o  Gino logged bug  APP-042:01 — Button fails on Safari       Mon 11:05
-(GI) Gino                                                      Mon 11:20
-     Reproduced, fixing the endpoint now
 ------------------------------------------------------------------------
 [ Write a comment…                                                     ]
 ```
 
 - Activity lines are small, single-line and greyed, so messages stay the focus.
-- All is the default; the switch remembers your last choice.
 - The number beside Discussion keeps counting messages only.
 - Activity lines cannot be edited, deleted or replied to, and never send Slack messages.
 - Works on Tickets and Feedback.
+
+## How the feed is ordered
+
+- A message sits at the time it was first posted, and its replies stay tucked underneath it, oldest first, exactly as today. A late reply does not move the thread.
+- Activity lines sit between threads at the time they happened; they never appear inside a thread's replies.
+- In the mockup, Gino's 11:20 reply stays under Reg's 10:02 message, while the 10:40 and 11:05 activity lines follow the thread.
+- Opening Discussion still jumps to the bottom, where the newest message or activity is.
 
 ## What gets recorded
 
@@ -50,7 +56,7 @@ A status change that moves FE/BE and the overall status in one save shows as one
 ## Build order
 
 1. Database change (shown to you in plain words for approval before anything is applied).
-2. Discussion: merged timeline, the All / Comments / Activity switch, activity lines, live refresh.
+2. Discussion: one merged feed, activity lines, live refresh.
 3. Stop posting the "Bug ticket logged" message from the app; the database records it instead.
 4. Backup, restore and purge updated so activity survives archiving, and restoring creates no new entries.
 5. Sample data and tests; check in the preview at desktop and narrow width.
@@ -71,11 +77,11 @@ Database (one migration, approval required)
 - No change to `list_project_tickets`, `tickets.updated_at`, GitHub sync or Slack triggers.
 
 Frontend
-- `src/features/activity/`: `useTicketActivity` (query + `useRealtimeInvalidate`), `ActivityItem`, `mergeTimeline` (pure: threads and activities by time; replies stay under their thread).
-- `TicketComments.tsx`: switch, merged render, count stays comments-only; preference in local storage.
+- `src/features/activity/`: `useTicketActivity` (query + `useRealtimeInvalidate`), `ActivityItem`, `mergeTimeline` (pure: top-level threads keyed by the parent comment's `created_at`, activities by their own `created_at`; replies stay under their thread).
+- `TicketComments.tsx`: merged render, count stays comments-only; no filter control.
 - Remove `postBugLinkComment` and its two callers (`QuickAddRow.tsx`, `add-dialog/useDraftRows.ts`).
 - Mock client fixture for `ticket_activities`.
-- Tests: `mergeTimeline` ordering and filtering, activity line text per kind, archive helper remap.
+- Tests: `mergeTimeline` ordering (late reply does not move a thread), activity line text per kind, archive helper remap.
 - `AGENTS.md`: activity is trigger-written, never by the app; new event kinds go through the trigger and `ActivityItem`.
 
 Data step (own approval)
