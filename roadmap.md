@@ -99,7 +99,7 @@
 # Ticket activity log in Discussion
 - [x] One merged Discussion feed (threads by first message time, activity lines between), live refresh, no filter switch; 6 tests pass; checked with sample data at desktop and 644×745
 - [x] Backup helpers (member remapping, archive row counts) know about activity
-- [ ] Apply `.lovable/pending/ticket_activities.sql` (table, triggers, realtime, archive/restore/purge) — waits on approval
-- [ ] After apply: remove `postBugLinkComment` and its two callers, drop the `as any` in `useTicketActivity`, delete the pending SQL, verify live definitions
+- [x] Database change applied after approval: `ticket_activities`, status/label/conversion/parent triggers, realtime, archive/restore/purge (checked live: triggers on, read-only for signed-in users, 0 rows until the next change)
+- [x] Retired the app-posted "Bug ticket logged" message (the trigger records it now); typed activity query; pending SQL removed
 - [ ] Separate approval: fill in 22 existing labels and move 86 old bug messages into activity
 - [ ] Signed-in check with real data — blocked by external sign-in

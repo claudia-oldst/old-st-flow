@@ -11,8 +11,7 @@ export function useTicketActivity(ticketId: string | undefined) {
     queryKey,
     enabled: !!ticketId,
     queryFn: async (): Promise<ActivityRow[]> => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await (supabase as any)
+      const { data, error } = await supabase
         .from("ticket_activities")
         .select("*, actor:team_members!ticket_activities_actor_id_fkey(id, name, avatar_color)")
         .eq("ticket_id", ticketId!)
