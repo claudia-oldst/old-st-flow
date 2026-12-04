@@ -72,6 +72,7 @@ export function TicketsListHeader({
               key={k}
               className={cn(
                 "px-4 py-2.5 font-normal relative select-none",
+                k === "labels" && "px-2",
                 c.align === "right" && "text-right"
               )}
             >

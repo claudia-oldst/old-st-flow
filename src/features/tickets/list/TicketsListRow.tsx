@@ -263,7 +263,7 @@ export function TicketsListRow({
               key={k}
               className={cn(
                 "px-4 py-3 align-middle overflow-hidden",
-                k === "labels" && "px-2",
+                k === "labels" && "px-2 py-2",
                 c.align === "right" && "text-right"
               )}
               onClick={
