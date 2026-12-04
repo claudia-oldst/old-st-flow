@@ -2,7 +2,8 @@
 
 ## What you will see
 
-- "Create discount" opens a window laid out like the create-ticket window, one discount at a time, above the Discounts table. The table refreshes when you save.
+- "Create discount" opens the same window as "Add tickets": the same frame, the same numbered card with a title line on top and the fields beneath, the same "Add another" button, Cancel/Create buttons and Ctrl/Cmd+Enter to save. Only the fields inside the card differ. It opens above the Discounts table, which refreshes when you save.
+- The Add tickets window itself keeps looking and working exactly as it does now.
 - Fields, in order:
   - Discount reason (the title line, required)
   - Epic (the same dropdown as today, required)
@@ -27,7 +28,8 @@
 
 - Migration: `CREATE TABLE public.epic_discount_tickets (discount_id uuid references epic_discounts on delete cascade, ticket_id uuid references tickets on delete cascade, created_at, primary key (discount_id, ticket_id))`, index on `ticket_id`, grants to `authenticated`/`service_role`, RLS mirroring `epic_discounts` via the parent row, validation trigger, realtime publication.
 - Update `get_project_archive_payload`, `purge_project_children`, `rehydrate_project`, and the row counts in `archive-project/index.ts`; round-trip a fresh payload and one without the new key.
-- `CreateDiscountsDialog.tsx` rewritten as a single-form dialog reusing the create-ticket dialog layout, `EpicSelect` and the shared multi-select; ticket options come from the project ticket cache (carries `actual_frontend_hours` / `actual_backend_hours` / `actual_project_hours`).
+- Extract the frame of `AddTicketsDialog` and the card chrome of `add-dialog/DraftRow` (number, title input, remove button, field grid, Enter-adds-another) into `src/features/_shared/draft-dialog/` (`DraftDialog`, `DraftCard`). `AddTicketsDialog` and `CreateDiscountsDialog` both render through it and pass their own fields; ticket-only fields (type, parent, status, assignees) and each feature's save logic stay in their own feature, so neither imports the other.
+- `CreateDiscountsDialog.tsx` supplies the discount fields using `EpicSelect` and the shared multi-select; ticket options come from the project ticket cache (carries `actual_frontend_hours` / `actual_backend_hours` / `actual_project_hours`).
 - `useEpicDiscounts.createMany` inserts the discount rows, then the links for each created row; the list query embeds linked ticket IDs.
 - `DiscountsList.tsx` adds the Tickets column through the shared `DataTable`, using `TicketHoverPreview`.
-- Tests: FE+BE+Project produce three lines; a blank field produces none; ticket selection prefills actual totals and does not overwrite an edited value; links saved for every created line.
+- Tests: existing Add tickets tests still pass through the shared frame; FE+BE+Project produce three lines; a blank field produces none; ticket selection prefills actual totals and does not overwrite an edited value; links saved for every created line.
