@@ -24,6 +24,7 @@ export function TicketsList({
   tickets,
   groupBy,
   onOpen,
+  onOpenDiscussion,
   selectedIds,
   onToggleSelect,
   onToggleSelectAll,
@@ -45,6 +46,8 @@ export function TicketsList({
   tickets: TicketRow[];
   groupBy: GroupBy;
   onOpen: (t: TicketRow) => void;
+  /** Opens the ticket on its Discussion tab (Mentions cell); falls back to onOpen. */
+  onOpenDiscussion?: (t: TicketRow) => void;
   selectedIds?: Set<string>;
   onToggleSelect?: (id: string, shiftKey: boolean) => void;
   onToggleSelectAll?: (ids: string[], select: boolean) => void;
@@ -86,6 +89,7 @@ export function TicketsList({
     if (extraCols?.includes("fe_pool")) out.push("fe_pool");
     if (extraCols?.includes("be_pool")) out.push("be_pool");
     if (groupBy !== "assignee") out.push("assignees");
+    out.push("mentions");
     out.push("created_at", "updated_at");
     extraCols?.forEach((c) => {
       if (!out.includes(c)) out.push(c);
@@ -196,6 +200,7 @@ export function TicketsList({
                           selectionEnabled={selectionEnabled}
                           selected={selectionEnabled && !!selectedIds?.has(t.id)}
                           onOpen={onOpen}
+                          onOpenDiscussion={onOpenDiscussion}
                           onToggleSelect={onToggleSelect}
                           showQuickStart={showQuickStart}
                           currentUserId={currentUserId}

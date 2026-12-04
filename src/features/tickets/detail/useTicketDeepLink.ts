@@ -15,7 +15,7 @@ export function useTicketDeepLink() {
   const ticketId = params.get("ticket");
   const tab = ticketDetailTab(params.get("tab"));
   const [selection, setSelection] = useState<{ ticket: TicketRow | null; tab?: TicketDetailTab }>({ ticket: null });
-  const setOpenTicket = useCallback((ticket: TicketRow | null) => setSelection({ ticket }), []);
+  const setOpenTicket = useCallback((ticket: TicketRow | null, tab?: TicketDetailTab) => setSelection({ ticket, tab }), []);
 
   useEffect(() => {
     if (!ticketId) return;

@@ -83,3 +83,9 @@
 # Saved formatting and double Shift+Enter
 - [x] Match saved Acceptance Criteria and Discussion formatting to the live editor
 - [x] Exit lists, quotes, code blocks and inline formatting on double Shift+Enter; 49 focused tests pass; desktop/mobile isolated save/readback checks pass without page errors
+
+# Mentions column and filter
+- [x] Mentions column (you first with coral ring, +N), Mentions filter group (Me + people mentioned on the project), click opens Discussion; checked in the sample-data preview
+- [ ] Apply `.lovable/pending/ticket_mentions.sql` (new `ticket_mentions` table, comment trigger, one-off backfill, `list_project_tickets` `mention_ids` + `mentionIds`, realtime) — waiting on the user's approval of the database change
+- [ ] After it is applied: add `ticket_mentions` to `useTicketListRealtime` (table list + `changedTicketIds`), embed `ticket_mentions(user_id)` in `fetchTicketById`, delete the pending SQL file
+- [ ] After it is applied: time `list_project_tickets` on the largest project, with and without the mention filter, and report it

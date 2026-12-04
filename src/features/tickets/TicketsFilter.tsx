@@ -24,7 +24,8 @@ export type FilterSection =
   | "version"
   | "source"
   | "acceptance"
-  | "labels";
+  | "labels"
+  | "mentions";
 
 const ALL_SECTIONS: FilterSection[] = [
   "type",
@@ -38,6 +39,7 @@ const ALL_SECTIONS: FilterSection[] = [
   "source",
   "acceptance",
   "labels",
+  "mentions",
 ];
 
 // Re-export public API at original module path for existing imports.

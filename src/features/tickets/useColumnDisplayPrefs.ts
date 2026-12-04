@@ -14,6 +14,7 @@ export const TOGGLEABLE_COLS: { key: ColKey; label: string }[] = [
   { key: "fe", label: "FE hours" },
   { key: "be", label: "BE hours" },
   { key: "assignees", label: "Assignees" },
+  { key: "mentions", label: "Mentions" },
   { key: "fe_pool", label: "FE Sprint" },
   { key: "be_pool", label: "BE Sprint" },
   { key: "created_at", label: "Created" },

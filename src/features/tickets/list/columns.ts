@@ -23,6 +23,7 @@ export type ColKey =
   | "fe"
   | "be"
   | "assignees"
+  | "mentions"
   | "fe_pool"
   | "be_pool"
   | "created_at"
@@ -48,6 +49,7 @@ export const COLS: Record<ColKey, ColDef> = {
   fe: { key: "fe", label: "FE", default: 110, min: 80, align: "right" },
   be: { key: "be", label: "BE", default: 110, min: 80, align: "right" },
   assignees: { key: "assignees", label: "Assignees", default: 200, min: 120 },
+  mentions: { key: "mentions", label: "Mentions", default: 130, min: 80 },
   fe_pool: { key: "fe_pool", label: "FE Sprint", default: 120, min: 90 },
   be_pool: { key: "be_pool", label: "BE Sprint", default: 120, min: 90 },
   created_at: { key: "created_at", label: "Created", default: 110, min: 90 },
@@ -75,6 +77,7 @@ export const SORTABLE: Record<ColKey, boolean> = {
   fe: true,
   be: true,
   assignees: true,
+  mentions: false,
   fe_pool: true,
   be_pool: true,
   created_at: true,

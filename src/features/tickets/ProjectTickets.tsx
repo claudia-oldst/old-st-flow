@@ -168,7 +168,8 @@ export function ProjectTickets({ projectId }: { projectId: string }) {
           <TicketsList
             tickets={listVisible}
             groupBy={v.groupBy}
-            onOpen={p.setOpenTicket}
+            onOpen={(t) => p.setOpenTicket(t)}
+            onOpenDiscussion={(t) => p.setOpenTicket(t, "discussion")}
             selectedIds={v.selectedIds}
             onToggleSelect={v.toggleSelect}
             onToggleSelectAll={v.toggleSelectAll}

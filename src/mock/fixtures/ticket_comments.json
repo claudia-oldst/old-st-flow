@@ -14,7 +14,7 @@
     "ticket_id": "71000000-0000-4000-8000-000000000002",
     "user_id": "e0000000-0000-4000-8000-000000000009",
     "parent_id": "74000000-0000-4000-8000-000000000001",
-    "body": "Confirmed with Claudia — marital status is optional. I've updated the form accordingly.",
+    "body": "Confirmed with Claudia \u2014 marital status is optional. I've updated the form accordingly. @[Dennis](mention:d0000000-0000-4000-8000-000000000001) @[Heinrich](mention:e0000000-0000-4000-8000-000000000002) can you both check?",
     "attachments": [],
     "created_at": "2026-03-08T10:15:00.000Z",
     "edited_at": "2026-03-08T10:20:00.000Z"
@@ -41,7 +41,7 @@
     "ticket_id": "71000000-0000-4000-8000-000000000003",
     "user_id": "d0000000-0000-4000-8000-000000000001",
     "parent_id": null,
-    "body": "Let's make sure the approve/reject actions are audit-logged before this goes to QA.",
+    "body": "Let's make sure the approve/reject actions are audit-logged before this goes to QA. @[Claudia Schwaeble](mention:5b97ae5d-d944-4f3d-9ce5-34104a655fc2) @[Heinrich](mention:e0000000-0000-4000-8000-000000000002) @[Lorenz](mention:e0000000-0000-4000-8000-000000000003) @[Zaria](mention:e0000000-0000-4000-8000-000000000004) FYI",
     "attachments": [],
     "created_at": "2026-03-18T14:00:00.000Z",
     "edited_at": null

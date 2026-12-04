@@ -8,6 +8,8 @@ import { FilterRow, FilterSection as FilterSectionPrimitive } from "./FilterPrim
 import type { FilterSection } from "../TicketsFilter";
 import { useLabels } from "@/features/labels/useLabels";
 import { useProjectTickets } from "../useProjectTickets";
+import { useCurrentUser } from "@/store/currentUser";
+import { useTeamDirectory } from "@/features/mentions/useTeamDirectory";
 
 /** The scrollable body of the tickets filter popover. */
 export function FilterSections({
@@ -28,7 +30,19 @@ export function FilterSections({
   const { statuses } = useStatuses();
   const { epics } = useProjectEpics(projectId);
   const { labels } = useLabels();
-  const { tickets } = useProjectTickets(sections.includes("labels") ? projectId : undefined);
+  const showMentions = sections.includes("mentions");
+  const { tickets } = useProjectTickets(sections.includes("labels") || showMentions ? projectId : undefined);
+  const me = useCurrentUser((s) => s.user);
+  const directory = useTeamDirectory(showMentions);
+  // People mentioned anywhere on this project (plus current selections), without "Me".
+  const mentionedPeople = useMemo(() => {
+    const ids = new Set([...tickets.flatMap((ticket) => ticket.mention_ids ?? []), ...(filters.mentionIds ?? [])]);
+    if (me) ids.delete(me.id);
+    return [...ids]
+      .map((id) => directory.get(id))
+      .filter((m): m is NonNullable<typeof m> => !!m)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [tickets, filters.mentionIds, me, directory]);
   const projectLabels = useMemo(() => {
     const usedIds = new Set(tickets.flatMap((ticket) => ticket.label_ids ?? []));
     return labels.filter((label) => usedIds.has(label.id));
@@ -197,6 +211,31 @@ export function FilterSections({
                   selected={filters.labelIds?.includes("_none") ?? false}
                   onClick={() => toggle("labelIds", "_none")}
                 />
+              </FilterSectionPrimitive>
+            )}
+
+            {showMentions && (
+              <FilterSectionPrimitive title="Mentions" count={filters.mentionIds?.length ?? 0}>
+                {me && (
+                  <FilterRow
+                    label="Me"
+                    dot="hsl(var(--primary))"
+                    selected={filters.mentionIds?.includes(me.id) ?? false}
+                    onClick={() => toggle("mentionIds", me.id)}
+                  />
+                )}
+                {mentionedPeople.map((m) => (
+                  <FilterRow
+                    key={m.id}
+                    label={m.name}
+                    dot={m.avatar_color}
+                    selected={filters.mentionIds?.includes(m.id) ?? false}
+                    onClick={() => toggle("mentionIds", m.id)}
+                  />
+                ))}
+                {mentionedPeople.length === 0 && (
+                  <div className="px-2 py-1.5 text-[11px] text-dimmer">Nobody else has been mentioned yet</div>
+                )}
               </FilterSectionPrimitive>
             )}
 

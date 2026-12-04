@@ -122,6 +122,15 @@ export function rpcListProjectTickets(params: any) {
   if (f.be_status) rows = rows.filter((t) => t.be_status === f.be_status);
   if (f.status_id) rows = rows.filter((t) => t.status_id === f.status_id);
 
+  const mentionsOf = (ticketId: string): string[] => [...new Set(
+    getTable("ticket_comments")
+      .filter((c) => c.ticket_id === ticketId)
+      .flatMap((c) => [...String(c.body ?? "").matchAll(/\(mention:([0-9a-fA-F-]{36})\)/g)].map((m) => m[1])),
+  )];
+  if (Array.isArray(f.mentionIds) && f.mentionIds.length) {
+    rows = rows.filter((t) => mentionsOf(t.id).some((id) => f.mentionIds.includes(id)));
+  }
+
   const dir = _sort_dir === "desc" ? -1 : 1;
   rows = [...rows].sort((a, b) => {
     const av = a[_sort_col];
@@ -142,6 +151,7 @@ export function rpcListProjectTickets(params: any) {
 
   const enriched = page.map((t) => ({
     ...t,
+    mention_ids: mentionsOf(t.id),
     epic: t.epic_id != null ? { epic_name: epics.find((e) => e.id === t.epic_id)?.epic_name ?? null } : null,
     assignees: assignees
       .filter((a) => a.ticket_id === t.id)

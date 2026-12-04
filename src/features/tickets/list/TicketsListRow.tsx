@@ -14,6 +14,7 @@ import type { PoolData } from "./poolData";
 import type { ExtraColumn } from "./extraColumns";
 import { TicketLabelsCell } from "@/features/labels/TicketLabelsCell";
 import { TicketHoverPreview } from "../TicketHoverPreview";
+import { TicketMentionsCell } from "@/features/mentions/TicketMentionsCell";
 
 export function TicketsListRow({
   t,
@@ -21,6 +22,7 @@ export function TicketsListRow({
   selectionEnabled,
   selected,
   onOpen,
+  onOpenDiscussion,
   onToggleSelect,
   showQuickStart,
   currentUserId,
@@ -37,6 +39,7 @@ export function TicketsListRow({
   selectionEnabled: boolean;
   selected: boolean;
   onOpen: (t: TicketRow) => void;
+  onOpenDiscussion?: (t: TicketRow) => void;
   onToggleSelect?: (id: string, shiftKey: boolean) => void;
   showQuickStart: boolean;
   currentUserId?: string;
@@ -178,6 +181,8 @@ export function TicketsListRow({
               : t.assignees.map((a) => a.member.name).join(", ")}
           </span>
         );
+      case "mentions":
+        return <TicketMentionsCell ids={t.mention_ids} currentUserId={currentUserId} />;
       case "created_at":
       case "updated_at": {
         const v = t[key];
@@ -261,7 +266,12 @@ export function TicketsListRow({
                 k === "labels" && "px-2",
                 c.align === "right" && "text-right"
               )}
-              onClick={k === "labels" ? (e) => e.stopPropagation() : undefined}
+              onClick={
+                k === "labels" ? (e) => e.stopPropagation()
+                  : k === "mentions" && onOpenDiscussion && t.mention_ids?.length
+                    ? (e) => { e.stopPropagation(); onOpenDiscussion(t); }
+                    : undefined
+              }
             >
               {renderCell(k)}
             </td>

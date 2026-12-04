@@ -441,7 +441,11 @@ export const mockSupabase = {
   from: (table: string) => new MockQueryBuilder(table),
   rpc: (fn: string, params?: any) => {
     // Return a thenable so both `await supabase.rpc(...)` and `.then()` work.
-    return { then: (onF: any, onR: any) => handleRpc(fn, params).then(onF, onR) };
+    const thenable = {
+      then: (onF: any, onR: any) => handleRpc(fn, params).then(onF, onR),
+      abortSignal: () => thenable,
+    };
+    return thenable;
   },
   channel,
   removeChannel: async () => "ok",
