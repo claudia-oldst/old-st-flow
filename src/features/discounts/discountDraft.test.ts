@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { EpicDiscount } from "./applyDiscounts";
 import { draftFromDiscount, draftRows, editPatch, newDiscountDraft, withEpic, withHours, withTickets, type DiscountDraft } from "./discountDraft";
 
 const tickets = [
@@ -52,7 +53,7 @@ describe("editing an existing discount line", () => {
     id: "d1", project_id: "p1", epic_id: 7, discipline: "BE", hours: 4, reason: "Goodwill credit",
     created_by: null, created_at: "2026-12-01T10:00:00Z", updated_at: "2026-12-01T10:00:00Z",
     applied_at: "2026-12-04T00:00:00", ticket_ids: ["t1", "deleted"],
-  } as const;
+  } as EpicDiscount;
   it("opens with the line's reason, epic, tickets and hours", () => {
     expect(draftFromDiscount(line)).toMatchObject({ reason: "Goodwill credit", epicId: 7, ticketIds: ["t1", "deleted"], fe: "", be: "4", project: "" });
   });
