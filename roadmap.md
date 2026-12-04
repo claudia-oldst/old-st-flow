@@ -118,7 +118,8 @@
 # Create Discount window
 - [x] Database: `ticket_ids` on discounts, project/non-Feedback check, restore carries links
 - [x] Shared draft window for Add tickets and Create discounts
-- [x] Reason, Epic, optional Tickets, FE/BE/Project hours, As of date; one line per filled field; hours prefilled from picked tickets
+- [x] Reason, Epic, optional Tickets, FE/BE/Project hours, As of date; one line per filled field; picked tickets never fill in hours
 - [x] Tickets column in the Discounts table (hover preview, opens the ticket)
 - [ ] Signed-in save against a real project — no managed SSO session; live discounts must not be created for testing
 - [x] Edit a discount in the same window (one line: reason, epic, tickets, hours, date)
+- [x] Create Discount follows the Create Ticket card pattern; tickets use the shared multi-select and never fill in hours

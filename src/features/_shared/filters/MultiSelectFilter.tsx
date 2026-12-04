@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Check, ChevronDown, Filter } from "lucide-react";
+import { Check, ChevronDown, ChevronsUpDown, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
@@ -18,9 +18,16 @@ interface Props {
   searchable?: boolean;
   /** Renders the platform "Filter" trigger (icon + active count pill) instead of the label/summary trigger. */
   filterStyle?: boolean;
+  /**
+   * Renders a full-width form-field trigger (like the ticket pickers in Add tickets):
+   * this placeholder while nothing is picked, otherwise the pick or a count.
+   */
+  fieldPlaceholder?: string;
+  /** Extra classes for the popover, e.g. a wider list for long labels. */
+  contentClassName?: string;
 }
 
-export function MultiSelectFilter({ label, options, selected, onChange, searchable, filterStyle }: Props) {
+export function MultiSelectFilter({ label, options, selected, onChange, searchable, filterStyle, fieldPlaceholder, contentClassName }: Props) {
   const [q, setQ] = useState("");
   const filtered = useMemo(() => {
     if (!q.trim()) return options;
@@ -47,7 +54,26 @@ export function MultiSelectFilter({ label, options, selected, onChange, searchab
   return (
     <Popover>
       <PopoverTrigger asChild>
-        {filterStyle ? (
+        {fieldPlaceholder !== undefined ? (
+          <Button
+            type="button"
+            variant="outline"
+            role="combobox"
+            aria-label={label}
+            className="h-8 w-full justify-between gap-1 text-xs font-normal"
+          >
+            {selected.length === 0 ? (
+              <span className="text-dimmer truncate">{fieldPlaceholder}</span>
+            ) : (
+              <span className="truncate text-foreground/80">
+                {selected.length === 1
+                  ? options.find((o) => o.value === selected[0])?.label ?? "1 selected"
+                  : `${selected.length} ${label.toLowerCase()}`}
+              </span>
+            )}
+            <ChevronsUpDown className="h-3.5 w-3.5 opacity-60 shrink-0" />
+          </Button>
+        ) : filterStyle ? (
           <Button
             variant="outline"
             size="sm"
@@ -69,7 +95,7 @@ export function MultiSelectFilter({ label, options, selected, onChange, searchab
           </Button>
         )}
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 p-2 glass-strong">
+      <PopoverContent align="start" className={cn("w-64 p-2 glass-strong", contentClassName)}>
         <div className="flex items-center justify-between px-2 pb-2">
           <span className="text-[10px] uppercase tracking-wider text-dimmer">{label}</span>
           <div className="flex items-center gap-1">

@@ -2,10 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { EpicDiscount } from "./applyDiscounts";
 import { draftFromDiscount, draftRows, editPatch, newDiscountDraft, withEpic, withHours, withTickets, type DiscountDraft } from "./discountDraft";
 
-const tickets = [
-  { id: "t1", actual_frontend_hours: 2, actual_backend_hours: 1.5, actual_project_hours: 0 },
-  { id: "t2", actual_frontend_hours: 3.25, actual_backend_hours: 0, actual_project_hours: 1 },
-];
 const draft = (patch: Partial<DiscountDraft> = {}): DiscountDraft => ({
   ...newDiscountDraft(), reason: "Goodwill credit", epicId: 7, appliedAt: new Date(2026, 11, 4), ...patch,
 });
@@ -32,18 +28,17 @@ describe("discount lines from one draft", () => {
   });
 });
 
-describe("hours filled from picked tickets", () => {
-  it("fills FE, BE and Project with the tickets' total actual hours", () => {
-    const d = withTickets(draft(), ["t1", "t2"], tickets);
-    expect([d.fe, d.be, d.project]).toEqual(["5.25", "1.5", "1"]);
+describe("linked tickets", () => {
+  it("never fill in hours when tickets are picked", () => {
+    const d = withTickets(draft(), ["t1", "t2"]);
+    expect(d).toMatchObject({ ticketIds: ["t1", "t2"], fe: "", be: "", project: "" });
   });
-  it("does not overwrite hours the user typed", () => {
-    const typed = withHours(withTickets(draft(), ["t1"], tickets), "fe", "0.5");
-    const d = withTickets(typed, ["t1", "t2"], tickets);
-    expect([d.fe, d.be, d.project]).toEqual(["0.5", "1.5", "1"]);
+  it("leave typed hours unchanged", () => {
+    const d = withTickets(withHours(draft(), "fe", "0.5"), ["t1"]);
+    expect([d.fe, d.be, d.project]).toEqual(["0.5", "", ""]);
   });
-  it("clears untouched hours and the selection when the epic changes", () => {
-    const d = withEpic(withHours(withTickets(draft(), ["t1"], tickets), "be", "9"), 8, tickets);
+  it("are cleared when the epic changes, keeping the hours", () => {
+    const d = withEpic(withHours(withTickets(draft(), ["t1"]), "be", "9"), 8);
     expect(d).toMatchObject({ epicId: 8, ticketIds: [], fe: "", be: "9", project: "" });
   });
 });
@@ -62,7 +57,7 @@ describe("editing an existing discount line", () => {
     expect(editPatch(d, line)).toEqual({ epic_id: 7, hours: 3.5, reason: "Revised scope", applied_at: "2026-12-04" });
   });
   it("saves the new ticket selection when it changed", () => {
-    const d = withTickets(draftFromDiscount(line), ["t1", "t2"], tickets);
+    const d = withTickets(draftFromDiscount(line), ["t1", "t2"]);
     expect(editPatch(d, line)).toMatchObject({ hours: 4, ticket_ids: ["t1", "t2"] });
   });
   it("cannot be saved without hours or a reason", () => {

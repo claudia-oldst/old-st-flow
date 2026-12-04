@@ -29,7 +29,7 @@ interface Props {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   projectId: string;
-  /** The project's tickets; optional links and their actual hours come from here. */
+  /** The project's tickets, offered as optional reference links. */
   tickets?: TicketRow[];
   /** An existing discount line to edit instead of creating new ones. */
   editing?: EpicDiscount | null;
@@ -113,7 +113,7 @@ export function CreateDiscountsDialog({ open, onOpenChange, projectId, tickets =
               <EpicSelect
                 projectId={projectId}
                 value={d.epicId}
-                onChange={(id) => change(d.key, (x) => withEpic(x, id, linkable))}
+                onChange={(id) => change(d.key, (x) => withEpic(x, id))}
                 size="sm"
                 className={cn(started && d.epicId === null && "ring-1 ring-primary/60")}
               />
@@ -122,57 +122,54 @@ export function CreateDiscountsDialog({ open, onOpenChange, projectId, tickets =
               )}
             </div>
 
-            <div className="md:col-span-3 [&>button]:w-full [&>button]:justify-between">
+            <div className="md:col-span-3">
               {d.epicId === null ? (
-                <Button variant="outline" size="sm" disabled className="gap-2 text-xs h-8 text-dimmer">
-                  Tickets: pick an epic first
+                <Button type="button" variant="outline" disabled className="h-8 w-full justify-start text-xs font-normal text-dimmer">
+                  Tickets (pick an epic first)
                 </Button>
               ) : (
                 <MultiSelectFilter
                   label="Tickets"
+                  fieldPlaceholder="Tickets (optional)…"
+                  contentClassName="w-[min(440px,calc(100vw-2rem))]"
                   options={options}
                   // Links to tickets deleted since are left out of the selection.
                   selected={d.ticketIds.filter((id) => options.some((o) => o.value === id))}
-                  onChange={(ids) => change(d.key, (x) => withTickets(x, ids, linkable))}
+                  onChange={(ids) => change(d.key, (x) => withTickets(x, ids))}
                   searchable
                 />
               )}
             </div>
 
-            <div className={cn("col-span-2 md:col-span-4 grid gap-2", editing ? "grid-cols-1" : "grid-cols-3")}>
-              {hoursFields.map(({ field, label }) => (
-                <div key={field} className="relative">
-                  <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[10px] uppercase tracking-wider text-dimmer">
-                    {label.replace(" hours", "").replace("Project", "Proj")}
-                  </span>
-                  <Input
-                    value={d[field]}
-                    onChange={(e) => change(d.key, (x) => withHours(x, field, e.target.value))}
-                    placeholder="0"
-                    aria-label={label}
-                    title={label}
-                    type="number"
-                    inputMode="decimal"
-                    min={0}
-                    step="0.25"
-                    className="h-8 pl-10 pr-2 text-xs font-mono text-right"
-                  />
-                </div>
-              ))}
-            </div>
+            {hoursFields.map(({ field, label }) => (
+              <div key={field} className="md:col-span-1">
+                <Input
+                  value={d[field]}
+                  onChange={(e) => change(d.key, (x) => withHours(x, field, e.target.value))}
+                  placeholder={label.replace(" hours", "").replace("Project", "Proj")}
+                  aria-label={label}
+                  title={label}
+                  type="number"
+                  inputMode="decimal"
+                  min={0}
+                  step="0.25"
+                  className="h-8 text-xs"
+                />
+              </div>
+            ))}
 
-            <div className="col-span-2 md:col-span-2">
+            <div className="col-span-2 md:col-span-3">
               <Popover>
                 <PopoverTrigger asChild>
                   <Button
+                    type="button"
                     variant="outline"
-                    size="sm"
                     aria-label="As of date"
-                    className="h-8 w-full justify-start gap-1.5 px-2 text-xs font-normal overflow-hidden"
+                    className="h-8 w-full justify-start gap-1.5 px-3 text-xs font-normal"
                   >
-                    <CalendarIcon className="h-3.5 w-3.5" />
+                    <CalendarIcon className="h-3.5 w-3.5 shrink-0 opacity-60" />
                     <span className="text-dimmer">As of</span>
-                    {format(d.appliedAt, "d MMM yyyy")}
+                    <span className="truncate">{format(d.appliedAt, "d MMM yyyy")}</span>
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="end">

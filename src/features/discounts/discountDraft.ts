@@ -18,17 +18,8 @@ export interface DiscountDraft {
   fe: string;
   be: string;
   project: string;
-  /** Hours the user typed themselves; ticket changes never overwrite these. */
-  edited: Record<HoursField, boolean>;
   /** Date the discount applies from — drives which portal period shows it. */
   appliedAt: Date;
-}
-
-export interface TicketActuals {
-  id: string;
-  actual_frontend_hours: number;
-  actual_backend_hours: number;
-  actual_project_hours: number;
 }
 
 export const MAX_DISCOUNT_HOURS = 10000;
@@ -42,44 +33,22 @@ export const newDiscountDraft = (): DiscountDraft => ({
   fe: "",
   be: "",
   project: "",
-  edited: { fe: false, be: false, project: false },
   appliedAt: new Date(),
 });
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
-
-/** Total actual hours of the picked tickets, per discipline. */
-export function actualTotals(tickets: TicketActuals[], ids: string[]): Record<HoursField, number> {
-  const picked = new Set(ids);
-  const out = { fe: 0, be: 0, project: 0 };
-  for (const t of tickets) {
-    if (!picked.has(t.id)) continue;
-    out.fe += Number(t.actual_frontend_hours) || 0;
-    out.be += Number(t.actual_backend_hours) || 0;
-    out.project += Number(t.actual_project_hours) || 0;
-  }
-  return { fe: round2(out.fe), be: round2(out.be), project: round2(out.project) };
+/** Linked tickets are reference only: picking them never fills or changes hours. */
+export function withTickets(draft: DiscountDraft, ticketIds: string[]): DiscountDraft {
+  return { ...draft, ticketIds };
 }
 
-/** Change the ticket selection, refilling only hours the user has not typed. */
-export function withTickets(draft: DiscountDraft, ticketIds: string[], tickets: TicketActuals[]): DiscountDraft {
-  const totals = actualTotals(tickets, ticketIds);
-  const next = { ...draft, ticketIds };
-  for (const { field } of HOURS_FIELDS) {
-    if (!draft.edited[field]) next[field] = totals[field] > 0 ? String(totals[field]) : "";
-  }
-  return next;
-}
-
-/** A typed value: kept as-is from now on, whatever tickets are picked. */
 export function withHours(draft: DiscountDraft, field: HoursField, value: string): DiscountDraft {
-  return { ...draft, [field]: value, edited: { ...draft.edited, [field]: true } };
+  return { ...draft, [field]: value };
 }
 
-/** Tickets belong to an epic, so a new epic drops the selection. */
-export function withEpic(draft: DiscountDraft, epicId: number | null, tickets: TicketActuals[]): DiscountDraft {
+/** Tickets belong to an epic, so a new epic drops the selection; hours stay. */
+export function withEpic(draft: DiscountDraft, epicId: number | null): DiscountDraft {
   if (epicId === draft.epicId) return draft;
-  return { ...withTickets(draft, [], tickets), epicId };
+  return { ...draft, ticketIds: [], epicId };
 }
 
 /**
@@ -112,7 +81,7 @@ export function draftRows(draft: DiscountDraft): CreateDiscountInput[] {
 const fieldOf = (discipline: Discipline): HoursField =>
   HOURS_FIELDS.find((f) => f.discipline === discipline)!.field;
 
-/** Open an existing discount line for editing; its hours count as typed. */
+/** Open an existing discount line for editing. */
 export function draftFromDiscount(d: EpicDiscount): DiscountDraft {
   return {
     ...newDiscountDraft(),
@@ -121,7 +90,6 @@ export function draftFromDiscount(d: EpicDiscount): DiscountDraft {
     epicId: d.epic_id,
     ticketIds: d.ticket_ids ?? [],
     [fieldOf(d.discipline)]: String(d.hours),
-    edited: { fe: true, be: true, project: true },
     appliedAt: new Date(d.applied_at ?? d.created_at),
   };
 }
