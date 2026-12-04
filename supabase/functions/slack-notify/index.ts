@@ -1,6 +1,7 @@
 // Slack DM nudges for ticket assignments pending and rejected estimate revisions.
 // Invoked by database triggers via pg_net (see public.enqueue_slack_notify).
 import { closingDayEmail, formatClosingDate } from "./closingToday.ts";
+import { formatEstimateHours } from "./estimateHours.ts";
 import { urls } from "./urls.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
@@ -246,12 +247,12 @@ async function handleEstimateRevision(admin: Admin, p: Payload, base: string | n
     `${link(u.ticket, `${t.formatted_id} — ${t.title}`)} · ` +
     `${link(u.project, t.projects?.name ?? "project")}\n` +
     `${esc(who)} requested ${esc(String(c.discipline))}: ` +
-    `${Number(c.previous_hours)}h → ${Number(c.new_hours)}h` +
+    `${formatEstimateHours(c.previous_hours)}h → ${formatEstimateHours(c.new_hours)}h` +
     (c.reason ? `\nReason: ${esc(String(c.reason).slice(0, 500))}` : "");
 
   const text =
     `Estimate revision needs your approval — ${t.formatted_id} ${t.title}: ` +
-    `${Number(c.previous_hours)}h → ${Number(c.new_hours)}h`;
+    `${formatEstimateHours(c.previous_hours)}h → ${formatEstimateHours(c.new_hours)}h`;
 
   const blocks: unknown[] = [
     { type: "section", text: { type: "mrkdwn", text: mrkdwn } },
@@ -301,7 +302,7 @@ async function handleEstimateBatch(admin: Admin, p: Payload, base: string | null
     const t = c.tickets ?? {};
     const tUrl = b ? `${b}/projects/${p.project_id}?ticket=${t.id}` : null;
     return `*Ticket:* ${link(tUrl, `${t.formatted_id ?? ""} — ${t.title ?? ""}`)}\n` +
-      `*Time request:* ${esc(String(c.discipline))} ${Number(c.previous_hours)}h → ${Number(c.new_hours)}h` +
+      `*Time request:* ${esc(String(c.discipline))} ${formatEstimateHours(c.previous_hours)}h → ${formatEstimateHours(c.new_hours)}h` +
       (c.reason ? `\n*Reason:* ${esc(String(c.reason).slice(0, 300))}` : "");
   });
   const n = pending.length;
@@ -355,7 +356,7 @@ async function handleEstimateRejected(admin: Admin, p: Payload, base: string | n
     `:x: *Your estimate revision was rejected*\n` +
     `${link(u.ticket, `${t.formatted_id} — ${t.title}`)} · ` +
     `${link(u.project, t.projects?.name ?? "project")}\n` +
-    `${esc(String(c.discipline))}: ${Number(c.previous_hours)}h → ${Number(c.new_hours)}h\n` +
+    `${esc(String(c.discipline))}: ${formatEstimateHours(c.previous_hours)}h → ${formatEstimateHours(c.new_hours)}h\n` +
     `Rejected by ${esc(by)}` + (why ? `: ${esc(why.slice(0, 500))}` : "");
   const text = `Your estimate revision on ${t.formatted_id} was rejected by ${by}` + (why ? `: ${why}` : "");
   const blocks: unknown[] = [{ type: "section", text: { type: "mrkdwn", text: mrkdwn } }];
