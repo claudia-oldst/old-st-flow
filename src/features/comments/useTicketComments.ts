@@ -12,11 +12,12 @@ export function useTicketComments(ticketId: string | undefined) {
     queryKey,
     enabled: !!ticketId,
     queryFn: async (): Promise<CommentRow[]> => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("ticket_comments")
-        .select("*, author:team_members(*)")
+        .select("*, author:team_members!ticket_comments_user_id_fkey(*)")
         .eq("ticket_id", ticketId!)
         .order("created_at", { ascending: true });
+      if (error) throw error;
       return ((data as any[]) ?? []).map((r) => ({
         id: r.id,
         ticket_id: r.ticket_id,
