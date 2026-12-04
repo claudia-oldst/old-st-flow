@@ -1,0 +1,25 @@
+# Merge review tables with the ticket table
+
+## Outcome
+Tickets, Change Requests and Estimate Revisions will use one shared table implementation, rather than separate tables with similar styling. Keep the review graphs, summary figures, filters and approval actions.
+
+## Approach
+1. Extract the reusable table from `TicketsList` into a shared component, and make `TicketsList` use it. Share the column layout, headers, resizing, typography, cell spacing, row borders and hover treatment—not a copied set of styles.
+2. Make Change Requests and Estimate Revisions use that same component with their own columns and cell content. Retain ticket opening, requester details, dates, hours, reasons and approve/reject actions. Preserve existing permission checks and calculations.
+3. Keep `EpicReviewCard` as the collapsible review summary/graph wrapper, but remove its separate table and hardcoded six-row pagination.
+4. Show all matching rows inside expanded groups. For ungrouped project review lists, use the Tickets page size of **600 rows**, with one list-level pagination control instead of pagination inside a card. Keep existing group-level pagination separate from row pagination.
+
+## Technical details
+- `TicketsList` currently expects `TicketRow` objects and ticket-specific columns; its `extraColumns` extension appends cells but does not replace the ticket row model.
+- The shared table will accept typed column definitions, stable row keys and cell renderers. Ticket-specific grouping, sorting and interactions stay in the Tickets adapter; review-specific filtering and sorting stay in the review adapters.
+- Estimate Revisions must remain one row per revision, keyed by revision ID: multiple revisions of the same ticket must not be merged into one ticket row.
+- Keep graph data and totals based on their existing full scope, not the displayed page slice.
+- Preserve other callers of the review wrappers, including optional cost columns and client-facing approval controls; inspect those callers before adapting their table rendering.
+- Replace the relevant architecture rules in `AGENTS.md` to describe the shared table.
+- Frontend only: no Supabase, schema, function, permission or live-data changes.
+
+## Checks
+- Test that two revisions for the same ticket remain separate, groups are not sliced at six rows, and ungrouped pagination uses 600 rows.
+- Run the affected ticket selection, shared review and review calculation tests.
+- Check both review tabs grouped and ungrouped, ticket opening and approval controls, column visibility/resizing, and unchanged graph scope.
+- Check Tickets, Feedback and Roadmap for regressions and verify narrow-screen horizontal scrolling. Use signed-in real data if access is available; otherwise report that verification limit explicitly.
