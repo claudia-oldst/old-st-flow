@@ -182,7 +182,7 @@ export function TicketsListRow({
           </span>
         );
       case "mentions":
-        return <TicketMentionsCell ids={t.mention_ids} currentUserId={currentUserId} />;
+        return <TicketMentionsCell ids={t.mention_ids} lastAt={t.mention_last_at} currentUserId={currentUserId} />;
       case "created_at":
       case "updated_at": {
         const v = t[key];

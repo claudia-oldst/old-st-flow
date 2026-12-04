@@ -3,8 +3,10 @@ import type { TicketRow } from "@/features/tickets/useProjectTickets";
 import { ColKey, DISC_ORDER, SORTABLE, SORT_STORAGE_KEY, SortState, loadSort } from "./columns";
 import type { Status } from "@/lib/types";
 import type { PoolData } from "./poolData";
+import { compareByLatestMention, latestMentionAt } from "@/features/mentions/mentionUtils";
 
-export function useTicketsSort(statuses: Status[], poolData?: PoolData) {
+/** `mentionSortIds`: people picked in the Mentions filter; the Mentions sort uses their latest mention. */
+export function useTicketsSort(statuses: Status[], poolData?: PoolData, mentionSortIds?: string[]) {
 
   const [sort, setSort] = useState<SortState | null>(() => loadSort());
 
@@ -20,8 +22,10 @@ export function useTicketsSort(statuses: Status[], poolData?: PoolData) {
   const toggleSort = useCallback((key: ColKey) => {
     if (!SORTABLE[key]) return;
     setSort((prev) => {
-      if (!prev || prev.key !== key) return { key, dir: "asc" };
-      if (prev.dir === "asc") return { key, dir: "desc" };
+      // Mentions starts with the newest mention first; every other column starts ascending.
+      const first = key === "mentions" ? "desc" : "asc";
+      if (!prev || prev.key !== key) return { key, dir: first };
+      if (prev.dir === first) return { key, dir: first === "asc" ? "desc" : "asc" };
       return null;
     });
   }, []);
@@ -35,6 +39,15 @@ export function useTicketsSort(statuses: Status[], poolData?: PoolData) {
   const sortTickets = useCallback(
     (arr: TicketRow[]): TicketRow[] => {
       if (!sort) return arr;
+      if (sort.key === "mentions") {
+        return [...arr].sort((a, b) =>
+          compareByLatestMention(
+            latestMentionAt(a.mention_last_at, mentionSortIds),
+            latestMentionAt(b.mention_last_at, mentionSortIds),
+            sort.dir,
+          ),
+        );
+      }
       const dir = sort.dir === "asc" ? 1 : -1;
       const cmpStr = (a: string, b: string) =>
         a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
@@ -90,7 +103,7 @@ export function useTicketsSort(statuses: Status[], poolData?: PoolData) {
         return cmpStr(String(va), String(vb)) * dir;
       });
     },
-    [sort, statusOrder, poolData]
+    [sort, statusOrder, poolData, mentionSortIds]
   );
 
 

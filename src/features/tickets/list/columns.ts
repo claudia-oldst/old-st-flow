@@ -77,7 +77,7 @@ export const SORTABLE: Record<ColKey, boolean> = {
   fe: true,
   be: true,
   assignees: true,
-  mentions: false,
+  mentions: true,
   fe_pool: true,
   be_pool: true,
   created_at: true,

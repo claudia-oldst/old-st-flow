@@ -170,6 +170,7 @@ export function ProjectTickets({ projectId }: { projectId: string }) {
             groupBy={v.groupBy}
             onOpen={(t) => p.setOpenTicket(t)}
             onOpenDiscussion={(t) => p.setOpenTicket(t, "discussion")}
+            mentionSortIds={v.filters.mentionIds}
             selectedIds={v.selectedIds}
             onToggleSelect={v.toggleSelect}
             onToggleSelectAll={v.toggleSelectAll}

@@ -90,3 +90,8 @@
 - [x] Live refresh (`useTicketListRealtime`) and `fetchTicketById` include mentions
 - [x] Timed on the largest project (1,639 tickets): mention lookup ~1 ms per 200-ticket page, mention filter ~4 ms
 - [ ] Signed-in check with real data — blocked by external sign-in; no test session available
+
+# Sort by mention date (Mentions header)
+- [x] Mentions header sorts by latest mention of the people picked in the Mentions filter (anyone when none picked); newest first, unmentioned last
+- [x] Ticket list returns `mention_last_at` (approved and applied)
+- [ ] Signed-in check with real data — blocked by external sign-in

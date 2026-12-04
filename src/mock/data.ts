@@ -127,6 +127,15 @@ export function rpcListProjectTickets(params: any) {
       .filter((c) => c.ticket_id === ticketId)
       .flatMap((c) => [...String(c.body ?? "").matchAll(/\(mention:([0-9a-fA-F-]{36})\)/g)].map((m) => m[1])),
   )];
+  const mentionLastAtOf = (ticketId: string): Record<string, string> => {
+    const out: Record<string, string> = {};
+    for (const c of getTable("ticket_comments").filter((c) => c.ticket_id === ticketId)) {
+      for (const m of String(c.body ?? "").matchAll(/\(mention:([0-9a-fA-F-]{36})\)/g)) {
+        if (!out[m[1]] || c.created_at > out[m[1]]) out[m[1]] = c.created_at;
+      }
+    }
+    return out;
+  };
   if (Array.isArray(f.mentionIds) && f.mentionIds.length) {
     rows = rows.filter((t) => mentionsOf(t.id).some((id) => f.mentionIds.includes(id)));
   }
@@ -152,6 +161,7 @@ export function rpcListProjectTickets(params: any) {
   const enriched = page.map((t) => ({
     ...t,
     mention_ids: mentionsOf(t.id),
+    mention_last_at: mentionLastAtOf(t.id),
     epic: t.epic_id != null ? { epic_name: epics.find((e) => e.id === t.epic_id)?.epic_name ?? null } : null,
     assignees: assignees
       .filter((a) => a.ticket_id === t.id)

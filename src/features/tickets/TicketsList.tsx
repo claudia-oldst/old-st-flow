@@ -40,7 +40,10 @@ export function TicketsList({
   loadingMore = false,
   extraColumns,
   ticketHoverPreview = false,
+  mentionSortIds,
 }: {
+  /** People picked in the Mentions filter; the Mentions header sorts by their latest mention. */
+  mentionSortIds?: string[];
   ticketHoverPreview?: boolean;
   loadingMore?: boolean;
   tickets: TicketRow[];
@@ -70,7 +73,7 @@ export function TicketsList({
   const { statuses } = useStatuses();
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
-  const { sort, toggleSort, sortTickets } = useTicketsSort(statuses, poolData);
+  const { sort, toggleSort, sortTickets } = useTicketsSort(statuses, poolData, mentionSortIds);
 
   const visibleCols: ColKey[] = useMemo(() => {
     if (columns) {

@@ -135,7 +135,7 @@ export function ProjectFeedback({ projectId }: { projectId: string }) {
         <>
           <TicketsList
             tickets={rows} groupBy={groupBy} onOpen={(t) => setOpenId(t.id)}
-            currentUserId={user?.id} projectId={projectId} columns={COLUMNS} columnPrefs={colDisplay.prefs}
+            currentUserId={user?.id} projectId={projectId} columns={COLUMNS} mentionSortIds={filters.mentionIds} columnPrefs={colDisplay.prefs}
             selectedIds={canManage ? selectedIds : undefined}
             onToggleSelect={canManage ? toggleSelect : undefined}
             onToggleSelectAll={canManage ? toggleSelectAll : undefined}

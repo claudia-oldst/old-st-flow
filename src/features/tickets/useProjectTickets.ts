@@ -49,6 +49,8 @@ export interface TicketRow {
   label_ids?: string[];
   /** Team member ids @mentioned in this ticket's discussion (names come from useTeamDirectory). */
   mention_ids?: string[];
+  /** Per mentioned person, when they were last mentioned on this ticket (ISO date). */
+  mention_last_at?: Record<string, string>;
 }
 
 export interface FetchResult {
@@ -108,6 +110,7 @@ export function normalizeTicket(raw: any): TicketRow {
     mention_ids: Array.isArray(raw.mention_ids)
       ? (raw.mention_ids as string[])
       : Array.isArray(raw.ticket_mentions) ? [...new Set((raw.ticket_mentions as { user_id: string }[]).map((m) => m.user_id))] : [],
+    mention_last_at: mentionLastAt(raw),
     assignees: ((raw.assignees ?? []) as any[]).map((a) => ({
       user_id: a.user_id,
       slot: a.slot,
@@ -190,4 +193,13 @@ export function useProjectTickets(projectId: string | undefined) {
     totalCount,
     truncated: query.data?.complete === true && totalCount > tickets.length,
   };
+}
+
+function mentionLastAt(raw: any): Record<string, string> {
+  if (raw.mention_last_at && typeof raw.mention_last_at === "object") return raw.mention_last_at as Record<string, string>;
+  const out: Record<string, string> = {};
+  for (const m of (Array.isArray(raw.ticket_mentions) ? raw.ticket_mentions : []) as { user_id: string; created_at?: string }[]) {
+    if (m.created_at && (!out[m.user_id] || m.created_at > out[m.user_id])) out[m.user_id] = m.created_at;
+  }
+  return out;
 }
