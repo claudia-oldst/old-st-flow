@@ -11,11 +11,11 @@ Discussion  12
  o  Claudia added label  (•) Backend                           Mon 09:13
 (RG) Reg                                                       Mon 10:02
      Can you check the console error on Safari?
+     (GI) Gino  (reply)                                        Mon 11:20
+          Reproduced, fixing the endpoint now
  o  Gino changed FE status  To do -> In progress               Mon 10:40
     Overall status  Backlog -> In progress
  o  Gino logged bug  APP-042:01 — Button fails on Safari       Mon 11:05
-     (GI) Gino  (reply)                                        Mon 11:20
-          Reproduced, fixing the endpoint now
 ------------------------------------------------------------------------
 [ Write a comment…                                                     ]
 ```
