@@ -32,7 +32,7 @@ export function TicketsListHeader({
 }) {
   return (
     <thead className="text-left text-xs text-dimmer uppercase tracking-wider">
-      <tr className="border-b border-border/40">
+      <tr className="border-b border-border">
         {selectionEnabled && (() => {
           const allChecked = ids.length > 0 && ids.every((id) => selectedIds?.has(id));
           const someChecked = !allChecked && ids.some((id) => selectedIds?.has(id));

@@ -18,6 +18,7 @@ export default {
       },
       colors: {
         border: "hsl(var(--border))",
+        "table-row-hover": "hsl(var(--table-row-hover))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         background: "hsl(var(--background))",

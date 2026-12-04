@@ -18,13 +18,13 @@ export interface DataTableColumn extends SizedColumn {
 const VisibleColumns = createContext<Set<string> | null>(null);
 
 export function DataTableRow({ className, ...props }: ComponentProps<typeof TableRow>) {
-  return <TableRow className={cn("group/row border-border/40 hover:bg-surface-2/60 transition-colors", className)} {...props} />;
+  return <TableRow className={cn("group/row border-border last:border-b-0 hover:bg-table-row-hover transition-colors", className)} {...props} />;
 }
 
 export function DataTableCell({ className, columnKey, ...props }: ComponentProps<typeof TableCell> & { columnKey?: string }) {
   const visible = useContext(VisibleColumns);
   if (columnKey && visible && !visible.has(columnKey)) return null;
-  return <TableCell className={cn("px-4 py-3 align-middle overflow-hidden text-xs", className)} {...props} />;
+  return <TableCell className={cn("px-4 py-3 align-middle overflow-hidden", className)} {...props} />;
 }
 
 export function DataTableHead({ className, ...props }: ComponentProps<typeof TableHead>) {
@@ -40,7 +40,7 @@ export function DataTableColumnHead({ column, onResizeStart, width, onResize }: 
   const SortIcon = column.sortDirection === "asc" ? ArrowUp : column.sortDirection === "desc" ? ArrowDown : ChevronsUpDown;
   return <DataTableHead aria-sort={column.sortDirection ? (column.sortDirection === "asc" ? "ascending" : "descending") : undefined} className={cn(column.align === "right" && "text-right", column.align === "center" && "text-center", column.headerClassName)}>
     {column.onSort ? <Button type="button" variant="ghost" size="sm"
-      className={cn("h-auto p-0 rounded-none text-inherit font-normal uppercase hover:bg-transparent gap-1 max-w-full", column.align === "right" && "ml-auto", column.sortDirection && "text-foreground")}
+      className={cn("h-auto p-0 rounded-none text-xs text-inherit font-normal uppercase hover:bg-transparent gap-1 max-w-full [&_svg]:size-3", column.align === "right" && "ml-auto", column.sortDirection && "text-foreground")}
       onClick={column.onSort} aria-label={`Sort by ${column.label ?? column.key}${column.sortDirection ? ` (${column.sortDirection})` : ""}`}>
       <span className="truncate">{column.header}</span><SortIcon className={cn("h-3 w-3 shrink-0", !column.sortDirection && "opacity-40")} />
     </Button> : column.header}
@@ -73,9 +73,9 @@ export function DataTable<T>({ columns, items, rowKey, renderRow, renderCell, on
 }) {
   const ownSizing = useTableColumnResize(columns, sizing ? undefined : storageKey);
   const sizes = sizing ?? ownSizing;
-  return <Table className="table-fixed font-sans text-xs" style={{ width: sizes.totalWidth, minWidth: "100%" }}>
+  return <Table className="table-fixed text-sm" style={{ width: sizes.totalWidth, minWidth: "100%" }}>
     <colgroup>{columns.map((column) => <col key={column.key} style={{ width: sizes.widthFor(column.key) }} />)}</colgroup>
-    {renderHeader ? renderHeader(sizes) : <TableHeader><TableRow className="border-border/40 hover:bg-transparent">
+    {renderHeader ? renderHeader(sizes) : <TableHeader><TableRow className="border-border hover:bg-transparent">
       {columns.map((column) => <DataTableColumnHead key={column.key} column={column} width={sizes.widthFor(column.key)} onResizeStart={sizes.onResizeStart} onResize={sizes.resize} />)}
     </TableRow></TableHeader>}
     <VisibleColumns.Provider value={new Set(columns.map((column) => column.key))}><TableBody>

@@ -39,12 +39,12 @@ export function EpicChangeRow({ change: c, onApprove, onReject, onOpenTicket }: 
           </UiTooltip>
         </TooltipProvider>
       </DataTableCell>
-      <DataTableCell columnKey="disc" className="text-dim">{c.discipline}</DataTableCell>
-      <DataTableCell columnKey="prev" className="text-right font-mono text-dim">{formatHours(c.previous_hours)}</DataTableCell>
-      <DataTableCell columnKey="new" className="text-right font-mono">{formatHours(c.new_hours)}</DataTableCell>
+      <DataTableCell columnKey="disc" className="text-xs text-dim">{c.discipline}</DataTableCell>
+      <DataTableCell columnKey="prev" className="text-right text-xs font-mono text-dim">{formatHours(c.previous_hours)}</DataTableCell>
+      <DataTableCell columnKey="new" className="text-right text-xs font-mono">{formatHours(c.new_hours)}</DataTableCell>
       <DataTableCell columnKey="delta"
         className={cn(
-          "text-right font-mono",
+          "text-right text-xs font-mono",
           c.delta > 0 ? "text-health-warn" : c.delta < 0 ? "text-health-good" : "text-dim",
         )}
       >
@@ -66,7 +66,7 @@ export function EpicChangeRow({ change: c, onApprove, onReject, onOpenTicket }: 
           </span>
         </div>
       </DataTableCell>
-      <DataTableCell columnKey="requester" className="">
+      <DataTableCell columnKey="requester" className="text-xs">
         {c.requester ? (
           <div className="flex items-center gap-1.5">
             <MemberAvatar name={c.requester.name} color={c.requester.avatar_color} size="xs" />
@@ -76,11 +76,11 @@ export function EpicChangeRow({ change: c, onApprove, onReject, onOpenTicket }: 
           <span className="text-dimmer">—</span>
         )}
       </DataTableCell>
-      <DataTableCell columnKey="when" className="text-dimmer whitespace-nowrap">
+      <DataTableCell columnKey="when" className="text-xs text-dimmer whitespace-nowrap">
         {format(new Date(c.created_at), "d MMM")}
       </DataTableCell>
       <DataTableCell columnKey="status" className=""><StatusBadge status={c.status} /></DataTableCell>
-      <DataTableCell columnKey="approved" className="text-dimmer whitespace-nowrap">
+      <DataTableCell columnKey="approved" className="text-xs text-dimmer whitespace-nowrap">
         {c.status === "approved" && c.decided_at ? format(new Date(c.decided_at), "d MMM") : "—"}
       </DataTableCell>
       <DataTableCell columnKey="actions" className="text-right">

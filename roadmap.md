@@ -106,6 +106,7 @@
 - [ ] Signed-in check with real data — blocked by external sign-in
 
 # Shared platform tables
+- [x] Restore original Tickets typography, dividers, subtle hover and header sizing through shared defaults; preserve smaller metadata, graphs, paging and label wrapping. 49 tests and desktop/644×745 sample checks pass; live signed-in verification remains blocked below.
 - [x] Audit platform lists: Tickets/Feedback/Roadmap already share TicketsList; review tables and Discounts are migration candidates
 - [x] Extract shared table presentation and generic column resizing; adapt Tickets/Feedback/Roadmap
 - [x] Migrate Change Requests and Estimate Revisions while retaining graphs and approvals; remove six-row paging and use 600-row ungrouped pages

@@ -36,16 +36,16 @@ export function EpicCRRow({
       <DataTableCell columnKey="title" className="max-w-[420px]">
         <span className="truncate block" title={t.title}>{t.title}</span>
       </DataTableCell>
-      <DataTableCell columnKey="fe" className="text-right font-mono text-dim">
+      <DataTableCell columnKey="fe" className="text-right text-xs font-mono text-dim">
         {t.ticket_type === "Proj" ? "—" : formatHours(t.current_fe_estimate)}
       </DataTableCell>
-      <DataTableCell columnKey="be" className="text-right font-mono text-dim">
+      <DataTableCell columnKey="be" className="text-right text-xs font-mono text-dim">
         {t.ticket_type === "Proj"
           ? formatHours(t.current_project_estimate)
           : formatHours(t.current_be_estimate)}
       </DataTableCell>
       {ratePerHour !== undefined && (
-        <DataTableCell columnKey="cost" className="text-right font-mono text-dim">
+        <DataTableCell columnKey="cost" className="text-right text-xs font-mono text-dim">
           {formatGBP(
             (t.ticket_type === "Proj"
               ? Number(t.current_project_estimate)
@@ -54,12 +54,12 @@ export function EpicCRRow({
           )}
         </DataTableCell>
       )}
-      <DataTableCell columnKey="created" className="text-dimmer whitespace-nowrap">
+      <DataTableCell columnKey="created" className="text-xs text-dimmer whitespace-nowrap">
         {format(new Date(t.created_at), "d MMM")}
       </DataTableCell>
 
       <DataTableCell columnKey="status" className=""><StatusBadge status={t.cr_approval} /></DataTableCell>
-      <DataTableCell columnKey="approved" className="text-dimmer whitespace-nowrap">
+      <DataTableCell columnKey="approved" className="text-xs text-dimmer whitespace-nowrap">
         {t.cr_approval === "approved" && t.cr_decided_at ? (
           <div className="flex flex-col leading-tight">
             <span>{format(new Date(t.cr_decided_at), "d MMM")}</span>

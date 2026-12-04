@@ -62,6 +62,7 @@
     /* Borders / inputs */
     --border: 0 0% 100% / 0.1;
     --border-strong: 0 0% 100% / 0.18;
+    --table-row-hover: 0 0% 100% / 0.02;
     --input: 0 0% 100% / 0.1;
     --ring: 5 90% 67%;
 

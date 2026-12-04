@@ -118,8 +118,8 @@ export function DiscountsList({ projectId, epics, canManage }: Props) {
           return (
             <DataTableRow>
               <DataTableCell columnKey="epic"><span className="truncate block" title={epicName(d.epic_id)}>{epicName(d.epic_id)}</span></DataTableCell>
-              <DataTableCell columnKey="discipline" className="text-dim">{disciplineLabel[d.discipline]}</DataTableCell>
-              <DataTableCell columnKey="hours" className="text-right font-mono text-health-bad">
+              <DataTableCell columnKey="discipline" className="text-xs text-dim">{disciplineLabel[d.discipline]}</DataTableCell>
+              <DataTableCell columnKey="hours" className="text-right text-xs font-mono text-health-bad">
                 {isEditing ? (
                   <Input
                     type="number"
@@ -146,7 +146,7 @@ export function DiscountsList({ projectId, epics, canManage }: Props) {
                   </span>
                 )}
               </DataTableCell>
-              <DataTableCell columnKey="date" className="text-right text-dimmer font-mono">
+              <DataTableCell columnKey="date" className="text-right text-xs text-dimmer font-mono">
                 {canManage ? (
                   <Popover>
                     <PopoverTrigger asChild>
