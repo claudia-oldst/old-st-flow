@@ -3,6 +3,9 @@
 ## Outcome
 Tickets, Change Requests and Estimate Revisions will use one shared table implementation, rather than separate tables with similar styling. Keep the review graphs, summary figures, filters and approval actions.
 
+## Why this is the preferred structure
+Share the table presentation and interactions, but keep ticket and review data logic separate. This prevents visual drift without making approvals, revision history or graphs depend on ticket-specific rules. Avoid turning `TicketsList` into a large component full of review-mode conditionals. Large-list performance still depends on loading and pagination; sharing the table alone does not make queries faster.
+
 ## Approach
 1. Extract the reusable table from `TicketsList` into a shared component, and make `TicketsList` use it. Share the column layout, headers, resizing, typography, cell spacing, row borders and hover treatment—not a copied set of styles.
 2. Make Change Requests and Estimate Revisions use that same component with their own columns and cell content. Retain ticket opening, requester details, dates, hours, reasons and approve/reject actions. Preserve existing permission checks and calculations.
