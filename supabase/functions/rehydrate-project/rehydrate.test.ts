@@ -50,3 +50,10 @@ Deno.test("collectUserIds tolerates a fully empty payload", () => {
   assertEquals(collectUserIds({}), []);
   assertEquals(collectUserIds(null), []);
 });
+
+Deno.test("collectUserIds includes the people behind ticket activity", () => {
+  const ids = collectUserIds({
+    ticket_activities: [{ actor_id: "u-12" }, { actor_id: null }],
+  });
+  assertEquals(ids, ["u-12"]);
+});

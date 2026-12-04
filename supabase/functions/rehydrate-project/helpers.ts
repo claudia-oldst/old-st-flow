@@ -25,6 +25,7 @@ export function collectUserIds(payload: any): string[] {
   for (const r of payload?.sprint_capacities ?? []) push(r.user_id);
   for (const r of payload?.sprint_tickets ?? []) push(r.assigned_user_id);
   for (const r of payload?.ticket_labels ?? []) push(r.created_by);
+  for (const r of payload?.ticket_activities ?? []) push(r.actor_id);
   return [...ids];
 }
 

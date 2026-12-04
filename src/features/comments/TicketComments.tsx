@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/store/currentUser";
 import { MessageSquare } from "lucide-react";
@@ -6,6 +6,9 @@ import type { Json } from "@/integrations/supabase/types";
 import { useTicketComments } from "./useTicketComments";
 import { CommentComposer } from "./CommentComposer";
 import { CommentThread } from "./CommentThread";
+import { useTicketActivity } from "@/features/activity/useTicketActivity";
+import { mergeTimeline } from "@/features/activity/mergeTimeline";
+import { ActivityItem } from "@/features/activity/ActivityItem";
 
 interface Props {
   ticketId: string;
@@ -15,13 +18,15 @@ interface Props {
 export function TicketComments({ ticketId, projectId }: Props) {
   const user = useCurrentUser((s) => s.user);
   const { threads, count, loading, reload } = useTicketComments(ticketId);
+  const { activities } = useTicketActivity(ticketId);
+  const timeline = useMemo(() => mergeTimeline(threads, activities), [threads, activities]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const lastSigRef = useRef<string>("");
 
   useEffect(() => {
-    const sig = threads
-      .flatMap((t) => [t.id, ...t.replies.map((r) => r.id)])
+    const sig = timeline
+      .flatMap((e) => (e.type === "thread" ? [e.thread.id, ...e.thread.replies.map((r) => r.id)] : [e.activity.id]))
       .join(",");
     if (sig !== lastSigRef.current) {
       lastSigRef.current = sig;
@@ -30,7 +35,7 @@ export function TicketComments({ ticketId, projectId }: Props) {
         bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
       });
     }
-  }, [threads]);
+  }, [timeline]);
 
   return (
     <div className="flex flex-col flex-1 min-h-0 h-full">
@@ -43,13 +48,17 @@ export function TicketComments({ ticketId, projectId }: Props) {
       <div ref={scrollRef} className="flex-1 overflow-y-auto py-3 flex flex-col">
         {loading ? (
           <div className="text-xs text-dimmer py-4 text-center m-auto">Loading…</div>
-        ) : threads.length === 0 ? (
+        ) : timeline.length === 0 ? (
           <div className="text-xs text-dimmer py-6 text-center m-auto">Start the conversation</div>
         ) : (
           <div className="space-y-3 mt-auto">
-            {threads.map((t) => (
-              <CommentThread key={t.id} thread={t} projectId={projectId} ticketId={ticketId} onChanged={reload} />
-            ))}
+            {timeline.map((e) =>
+              e.type === "thread" ? (
+                <CommentThread key={e.thread.id} thread={e.thread} projectId={projectId} ticketId={ticketId} onChanged={reload} />
+              ) : (
+                <ActivityItem key={e.activity.id} activity={e.activity} />
+              ),
+            )}
             <div ref={bottomRef} />
           </div>
         )}

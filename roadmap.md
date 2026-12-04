@@ -95,3 +95,11 @@
 - [x] Mentions header sorts by latest mention of the people picked in the Mentions filter (anyone when none picked); newest first, unmentioned last
 - [x] Ticket list returns `mention_last_at` (approved and applied)
 - [ ] Signed-in check with real data — blocked by external sign-in
+
+# Ticket activity log in Discussion
+- [x] One merged Discussion feed (threads by first message time, activity lines between), live refresh, no filter switch; 6 tests pass; checked with sample data at desktop and 644×745
+- [x] Backup helpers (member remapping, archive row counts) know about activity
+- [ ] Apply `.lovable/pending/ticket_activities.sql` (table, triggers, realtime, archive/restore/purge) — waits on approval
+- [ ] After apply: remove `postBugLinkComment` and its two callers, drop the `as any` in `useTicketActivity`, delete the pending SQL, verify live definitions
+- [ ] Separate approval: fill in 22 existing labels and move 86 old bug messages into activity
+- [ ] Signed-in check with real data — blocked by external sign-in

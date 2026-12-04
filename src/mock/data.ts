@@ -67,6 +67,7 @@ export const EMBEDS: Record<string, { table: string; kind: "one" | "many"; local
   "ticket_assignees.member": { table: "team_members", kind: "one", localKey: "user_id", foreignKey: "id" },
   "project_members.member": { table: "team_members", kind: "one", localKey: "user_id", foreignKey: "id" },
   "ticket_comments.author": { table: "team_members", kind: "one", localKey: "user_id", foreignKey: "id" },
+  "ticket_activities.actor": { table: "team_members", kind: "one", localKey: "actor_id", foreignKey: "id" },
   "time_logs.user": { table: "team_members", kind: "one", localKey: "user_id", foreignKey: "id" },
   "ticket_estimate_changes.requester": { table: "team_members", kind: "one", localKey: "user_id", foreignKey: "id" },
   "ticket_estimate_changes.ticket": { table: "tickets", kind: "one", localKey: "ticket_id", foreignKey: "id" },
