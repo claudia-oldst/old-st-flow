@@ -18,6 +18,7 @@ Share the table presentation and interactions, but keep ticket and review data l
 ## Technical details
 - `TicketsList` currently expects `TicketRow` objects and ticket-specific columns; its `extraColumns` extension appends cells but does not replace the ticket row model.
 - The shared table will accept typed column definitions, stable row keys and cell renderers. Ticket-specific grouping, sorting and interactions stay in the Tickets adapter; review-specific filtering and sorting stay in the review adapters.
+- Build on the existing design-system table primitives with a ticket-matched variant, rather than introduce a competing visual foundation. Do not globally restyle unrelated tables as a shortcut.
 - Estimate Revisions must remain one row per revision, keyed by revision ID: multiple revisions of the same ticket must not be merged into one ticket row.
 - Keep graph data and totals based on their existing full scope, not the displayed page slice.
 - Preserve other callers of the review wrappers, including optional cost columns and client-facing approval controls; inspect those callers before adapting their table rendering.
@@ -27,5 +28,7 @@ Share the table presentation and interactions, but keep ticket and review data l
 ## Checks
 - Test that two revisions for the same ticket remain separate, groups are not sliced at six rows, and ungrouped pagination uses 600 rows.
 - Run the affected ticket selection, shared review and review calculation tests.
+- Test Discounts' existing edit/save/cancel and sorting behaviour without changing discount calculations or live records.
 - Check both review tabs grouped and ungrouped, ticket opening and approval controls, column visibility/resizing, and unchanged graph scope.
 - Check Tickets, Feedback and Roadmap for regressions and verify narrow-screen horizontal scrolling. Use signed-in real data if access is available; otherwise report that verification limit explicitly.
+- Complete the platform inventory before implementation and record suitable list migrations and intentionally separate specialised views in the implementation roadmap.
