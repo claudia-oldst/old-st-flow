@@ -16,9 +16,9 @@ interface DraftDialogProps {
   onOpenChange: (open: boolean) => void;
   title: string;
   description: string;
-  /** Label of the "add another" button, e.g. "Add another ticket". */
-  addLabel: string;
-  onAdd: () => void;
+  /** "Add another" button, e.g. "Add another ticket"; omitted when a single item is edited. */
+  addLabel?: string;
+  onAdd?: () => void;
   /** Label of the primary button, e.g. "Create 2 tickets". */
   submitLabel: string;
   submitDisabled: boolean;
@@ -51,10 +51,12 @@ export function DraftDialog({
         <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-1">{children}</div>
 
         <DialogFooter className="flex sm:justify-between sm:flex-row flex-col gap-2">
-          <Button variant="ghost" onClick={onAdd} type="button" className="gap-2 sm:mr-auto">
-            <Plus className="h-4 w-4" /> {addLabel}
-          </Button>
-          <div className="flex gap-2">
+          {onAdd && (
+            <Button variant="ghost" onClick={onAdd} type="button" className="gap-2 sm:mr-auto">
+              <Plus className="h-4 w-4" /> {addLabel}
+            </Button>
+          )}
+          <div className="flex gap-2 sm:ml-auto">
             <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={busy}>
               Cancel
             </Button>

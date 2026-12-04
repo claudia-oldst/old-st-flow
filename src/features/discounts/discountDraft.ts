@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import type { Discipline } from "./applyDiscounts";
+import type { Discipline, EpicDiscount } from "./applyDiscounts";
 import type { CreateDiscountInput } from "./useEpicDiscounts";
 
 export type HoursField = "fe" | "be" | "project";
@@ -107,4 +107,36 @@ export function draftRows(draft: DiscountDraft): CreateDiscountInput[] {
     });
   }
   return rows;
+}
+
+const fieldOf = (discipline: Discipline): HoursField =>
+  HOURS_FIELDS.find((f) => f.discipline === discipline)!.field;
+
+/** Open an existing discount line for editing; its hours count as typed. */
+export function draftFromDiscount(d: EpicDiscount): DiscountDraft {
+  return {
+    ...newDiscountDraft(),
+    key: d.id,
+    reason: d.reason ?? "",
+    epicId: d.epic_id,
+    ticketIds: d.ticket_ids ?? [],
+    [fieldOf(d.discipline)]: String(d.hours),
+    edited: { fe: true, be: true, project: true },
+    appliedAt: new Date(d.applied_at ?? d.created_at),
+  };
+}
+
+/**
+ * What to save for an edited line, or null while the draft is incomplete.
+ * A line keeps its discipline; only its own hours field is read. Linked
+ * tickets are sent only when they changed, so an untouched link to a ticket
+ * that was deleted since never blocks editing the rest.
+ */
+export function editPatch(draft: DiscountDraft, original: EpicDiscount): Partial<CreateDiscountInput> | null {
+  const row = draftRows(draft).find((r) => r.discipline === original.discipline);
+  if (!row) return null;
+  const before = original.ticket_ids ?? [];
+  const sameTickets = before.length === draft.ticketIds.length && before.every((id) => draft.ticketIds.includes(id));
+  const { discipline: _discipline, ticket_ids, ...rest } = row;
+  return sameTickets ? rest : { ...rest, ticket_ids };
 }

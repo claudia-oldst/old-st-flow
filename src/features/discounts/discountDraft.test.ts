@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { draftRows, newDiscountDraft, withEpic, withHours, withTickets, type DiscountDraft } from "./discountDraft";
+import { draftFromDiscount, draftRows, editPatch, newDiscountDraft, withEpic, withHours, withTickets, type DiscountDraft } from "./discountDraft";
 
 const tickets = [
   { id: "t1", actual_frontend_hours: 2, actual_backend_hours: 1.5, actual_project_hours: 0 },
@@ -44,5 +44,28 @@ describe("hours filled from picked tickets", () => {
   it("clears untouched hours and the selection when the epic changes", () => {
     const d = withEpic(withHours(withTickets(draft(), ["t1"], tickets), "be", "9"), 8, tickets);
     expect(d).toMatchObject({ epicId: 8, ticketIds: [], fe: "", be: "9", project: "" });
+  });
+});
+
+describe("editing an existing discount line", () => {
+  const line = {
+    id: "d1", project_id: "p1", epic_id: 7, discipline: "BE", hours: 4, reason: "Goodwill credit",
+    created_by: null, created_at: "2026-12-01T10:00:00Z", updated_at: "2026-12-01T10:00:00Z",
+    applied_at: "2026-12-04T00:00:00", ticket_ids: ["t1", "deleted"],
+  } as const;
+  it("opens with the line's reason, epic, tickets and hours", () => {
+    expect(draftFromDiscount(line)).toMatchObject({ reason: "Goodwill credit", epicId: 7, ticketIds: ["t1", "deleted"], fe: "", be: "4", project: "" });
+  });
+  it("saves the changed fields and leaves untouched ticket links alone", () => {
+    const d = withHours({ ...draftFromDiscount(line), reason: " Revised scope " }, "be", "3.5");
+    expect(editPatch(d, line)).toEqual({ epic_id: 7, hours: 3.5, reason: "Revised scope", applied_at: "2026-12-04" });
+  });
+  it("saves the new ticket selection when it changed", () => {
+    const d = withTickets(draftFromDiscount(line), ["t1", "t2"], tickets);
+    expect(editPatch(d, line)).toMatchObject({ hours: 4, ticket_ids: ["t1", "t2"] });
+  });
+  it("cannot be saved without hours or a reason", () => {
+    expect(editPatch(withHours(draftFromDiscount(line), "be", ""), line)).toBeNull();
+    expect(editPatch({ ...draftFromDiscount(line), reason: "" }, line)).toBeNull();
   });
 });

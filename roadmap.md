@@ -121,3 +121,4 @@
 - [x] Reason, Epic, optional Tickets, FE/BE/Project hours, As of date; one line per filled field; hours prefilled from picked tickets
 - [x] Tickets column in the Discounts table (hover preview, opens the ticket)
 - [ ] Signed-in save against a real project — no managed SSO session; live discounts must not be created for testing
+- [x] Edit a discount in the same window (one line: reason, epic, tickets, hours, date)

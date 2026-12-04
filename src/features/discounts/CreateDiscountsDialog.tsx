@@ -11,10 +11,13 @@ import { MultiSelectFilter } from "@/features/_shared/filters/MultiSelectFilter"
 import { EpicSelect } from "@/features/epics/EpicSelect";
 import type { TicketRow } from "@/features/tickets/useProjectTickets";
 import { useEpicDiscounts } from "./useEpicDiscounts";
+import type { EpicDiscount } from "./applyDiscounts";
 import {
   HOURS_FIELDS,
   MAX_REASON_LENGTH,
+  draftFromDiscount,
   draftRows,
+  editPatch,
   newDiscountDraft,
   withEpic,
   withHours,
@@ -28,17 +31,21 @@ interface Props {
   projectId: string;
   /** The project's tickets; optional links and their actual hours come from here. */
   tickets?: TicketRow[];
+  /** An existing discount line to edit instead of creating new ones. */
+  editing?: EpicDiscount | null;
 }
 
 const NO_TICKETS: TicketRow[] = [];
 
-export function CreateDiscountsDialog({ open, onOpenChange, projectId, tickets = NO_TICKETS }: Props) {
-  const { createMany, busy } = useEpicDiscounts(projectId);
+export function CreateDiscountsDialog({ open, onOpenChange, projectId, tickets = NO_TICKETS, editing = null }: Props) {
+  const { createMany, update, busy } = useEpicDiscounts(projectId);
   const [drafts, setDrafts] = useState<DiscountDraft[]>([newDiscountDraft()]);
 
   useEffect(() => {
-    if (open) setDrafts([newDiscountDraft()]);
-  }, [open]);
+    if (open) setDrafts([editing ? draftFromDiscount(editing) : newDiscountDraft()]);
+    // Reset only when the window opens, not when the list refreshes behind it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, editing?.id]);
 
   const linkable = useMemo(
     () => tickets.filter((t) => t.ticket_type !== "Feedback").sort((a, b) => a.ticket_number - b.ticket_number),
@@ -53,9 +60,18 @@ export function CreateDiscountsDialog({ open, onOpenChange, projectId, tickets =
 
   const rows = useMemo(() => drafts.flatMap(draftRows), [drafts]);
 
+  const patch = editing && drafts[0] ? editPatch(drafts[0], editing) : null;
+  const hoursFields = editing ? HOURS_FIELDS.filter((f) => f.discipline === editing.discipline) : HOURS_FIELDS;
+
   const submit = async () => {
-    if (rows.length === 0 || busy) return;
-    await createMany(rows);
+    if (busy) return;
+    if (editing) {
+      if (!patch) return;
+      await update({ id: editing.id, patch });
+    } else {
+      if (rows.length === 0) return;
+      await createMany(rows);
+    }
     onOpenChange(false);
   };
 
@@ -63,12 +79,14 @@ export function CreateDiscountsDialog({ open, onOpenChange, projectId, tickets =
     <DraftDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Create discounts"
-      description="Discounts reduce billable hours for an epic and leave estimates and actuals untouched. Each hours field you fill becomes its own discount line. The “as of” date decides which reporting period the client sees it in."
-      addLabel="Add another discount"
-      onAdd={addAnother}
-      submitLabel={`Create ${rows.length} discount${rows.length === 1 ? "" : "s"}`}
-      submitDisabled={rows.length === 0}
+      title={editing ? "Edit discount" : "Create discounts"}
+      description={editing
+        ? "Change this discount line. The “as of” date decides which reporting period the client sees it in."
+        : "Discounts reduce billable hours for an epic and leave estimates and actuals untouched. Each hours field you fill becomes its own discount line. The “as of” date decides which reporting period the client sees it in."}
+      addLabel={editing ? undefined : "Add another discount"}
+      onAdd={editing ? undefined : addAnother}
+      submitLabel={editing ? "Save discount" : `Create ${rows.length} discount${rows.length === 1 ? "" : "s"}`}
+      submitDisabled={editing ? !patch : rows.length === 0}
       onSubmit={submit}
       busy={busy}
     >
@@ -77,7 +95,7 @@ export function CreateDiscountsDialog({ open, onOpenChange, projectId, tickets =
         const options = d.epicId === null ? [] : linkable
           .filter((t) => t.epic_id === d.epicId)
           .map((t) => ({ value: t.id, label: `${t.formatted_id} ${t.title}` }));
-        const noHours = started && d.epicId !== null && draftRows(d).length === 0;
+        const noHours = started && d.epicId !== null && (editing ? !patch : draftRows(d).length === 0);
         return (
           <DraftCard
             key={d.key}
@@ -113,15 +131,16 @@ export function CreateDiscountsDialog({ open, onOpenChange, projectId, tickets =
                 <MultiSelectFilter
                   label="Tickets"
                   options={options}
-                  selected={d.ticketIds}
+                  // Links to tickets deleted since are left out of the selection.
+                  selected={d.ticketIds.filter((id) => options.some((o) => o.value === id))}
                   onChange={(ids) => change(d.key, (x) => withTickets(x, ids, linkable))}
                   searchable
                 />
               )}
             </div>
 
-            <div className="col-span-2 md:col-span-4 grid grid-cols-3 gap-2">
-              {HOURS_FIELDS.map(({ field, label }) => (
+            <div className={cn("col-span-2 md:col-span-4 grid gap-2", editing ? "grid-cols-1" : "grid-cols-3")}>
+              {hoursFields.map(({ field, label }) => (
                 <div key={field} className="relative">
                   <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[10px] uppercase tracking-wider text-dimmer">
                     {label.replace(" hours", "").replace("Project", "Proj")}
@@ -170,7 +189,7 @@ export function CreateDiscountsDialog({ open, onOpenChange, projectId, tickets =
 
             {noHours && (
               <div className="col-span-2 md:col-span-12 text-[10px] text-primary">
-                Enter hours for FE, BE or Project
+                {editing ? "Enter the hours for this discount" : "Enter hours for FE, BE or Project"}
               </div>
             )}
           </DraftCard>

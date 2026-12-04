@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DiscountsList } from "./DiscountsList";
 import { MemoryRouter } from "react-router-dom";
 
+vi.mock("./CreateDiscountsDialog", () => ({ CreateDiscountsDialog: ({ open, editing }: any) => open ? <div data-testid="discount-window">{editing?.id}</div> : null }));
 vi.mock("@/features/tickets/TicketHoverPreview", () => ({ TicketHoverPreview: ({ children }: any) => children }));
 
 const mocks = vi.hoisted(() => ({ update: vi.fn(), remove: vi.fn() }));
@@ -17,19 +18,12 @@ beforeEach(() => { mocks.update.mockResolvedValue(undefined); mocks.update.mockC
 afterEach(cleanup);
 
 describe("Discounts shared-table actions", () => {
-  it("saves only the edited discount's hours and trimmed reason", async () => {
+  it("opens the discount window for the chosen line instead of editing in the row", () => {
     render(<DiscountsList projectId="p1" epics={[]} canManage />);
+    expect(screen.queryByTestId("discount-window")).toBeNull();
     fireEvent.click(screen.getAllByRole("button", { name: "Edit discount" })[0]);
-    fireEvent.change(screen.getByLabelText("Discount hours"), { target: { value: "3.5" } });
-    fireEvent.change(screen.getByLabelText("Discount reason"), { target: { value: " Revised scope " } });
-    fireEvent.click(screen.getByRole("button", { name: "Save discount" }));
-    await waitFor(() => expect(mocks.update).toHaveBeenCalledExactlyOnceWith({ id: "discount-1", patch: { hours: 3.5, reason: "Revised scope" } }));
-  });
-  it("cancels without writing the draft", () => {
-    render(<DiscountsList projectId="p1" epics={[]} canManage />);
-    fireEvent.click(screen.getAllByRole("button", { name: "Edit discount" })[0]);
-    fireEvent.change(screen.getByLabelText("Discount hours"), { target: { value: "7" } });
-    fireEvent.click(screen.getByRole("button", { name: "Cancel editing" }));
+    expect(screen.getByTestId("discount-window").textContent).toBe("discount-1");
+    expect(screen.queryByLabelText("Discount hours")).toBeNull();
     expect(mocks.update).not.toHaveBeenCalled();
   });
   it("keeps mutation controls unavailable without management rights", () => {

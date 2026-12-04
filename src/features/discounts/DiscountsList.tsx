@@ -1,10 +1,9 @@
 import { DataTable, DataTableRow, DataTableCell, type DataTableColumn } from "@/features/_shared/table/DataTable";
 import { useMemo, useState } from "react";
-import { Trash2, Pencil, Check, X } from "lucide-react";
+import { Trash2, Pencil } from "lucide-react";
 import { MultiSelectFilter } from "@/features/_shared/filters/MultiSelectFilter";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Calendar } from "@/components/ui/calendar";
 import {
   Popover,
@@ -17,6 +16,8 @@ import { Link } from "react-router-dom";
 import { TicketHoverPreview } from "@/features/tickets/TicketHoverPreview";
 import type { TicketRow } from "@/features/tickets/useProjectTickets";
 import { useEpicDiscounts } from "./useEpicDiscounts";
+import { CreateDiscountsDialog } from "./CreateDiscountsDialog";
+import type { EpicDiscount } from "./applyDiscounts";
 import type { Epic } from "@/features/epics/useProjectEpics";
 
 interface Props {
@@ -41,9 +42,7 @@ const disciplineLabel: Record<string, string> = {
 export function DiscountsList({ projectId, epics, canManage, tickets, statuses }: Props) {
   const ticketById = useMemo(() => new Map((tickets ?? []).map((t) => [t.id, t])), [tickets]);
   const { discounts, update, remove, busy } = useEpicDiscounts(projectId);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editHours, setEditHours] = useState("");
-  const [editReason, setEditReason] = useState("");
+  const [editing, setEditing] = useState<EpicDiscount | null>(null);
 
   const epicName = (id: number) =>
     epics.find((e) => e.id === id)?.epic_name ?? `Epic ${id}`;
@@ -86,17 +85,6 @@ export function DiscountsList({ projectId, epics, canManage, tickets, statuses }
     );
   }
 
-  const startEdit = (id: string, hours: number, reason: string) => {
-    setEditingId(id);
-    setEditHours(String(hours));
-    setEditReason(reason);
-  };
-  const saveEdit = async (id: string) => {
-    const h = parseFloat(editHours);
-    if (!isFinite(h) || h <= 0) return;
-    await update({ id, patch: { hours: h, reason: editReason.trim() } });
-    setEditingId(null);
-  };
 
   const columns: DataTableColumn[] = [
     { key: "epic", header: "Epic", width: 180, minWidth: 100 },
@@ -124,37 +112,17 @@ export function DiscountsList({ projectId, epics, canManage, tickets, statuses }
       <DataTable columns={columns} items={visible} rowKey={(discount) => discount.id} storageKey="pulse:discounts:column-widths"
         empty={<DataTableRow><DataTableCell colSpan={columns.length} className="py-4 text-dim text-center">No discounts match these filters.</DataTableCell></DataTableRow>}
         renderRow={(d) => {
-          const isEditing = editingId === d.id;
           return (
             <DataTableRow>
               <DataTableCell columnKey="epic"><span className="truncate block" title={epicName(d.epic_id)}>{epicName(d.epic_id)}</span></DataTableCell>
               <DataTableCell columnKey="discipline" className="text-xs text-dim">{disciplineLabel[d.discipline]}</DataTableCell>
               <DataTableCell columnKey="hours" className="text-right text-xs font-mono text-health-bad">
-                {isEditing ? (
-                  <Input
-                    type="number"
-                    aria-label="Discount hours"
-                    value={editHours}
-                    onChange={(e) => setEditHours(e.target.value)}
-                    className="h-6 text-xs font-mono text-right"
-                  />
-                ) : (
-                  <>−{formatHours(d.hours)}</>
-                )}
+                −{formatHours(d.hours)}
               </DataTableCell>
               <DataTableCell columnKey="reason" className="text-dim">
-                {isEditing ? (
-                  <Input
-                    aria-label="Discount reason"
-                    value={editReason}
-                    onChange={(e) => setEditReason(e.target.value)}
-                    className="h-6 text-xs"
-                  />
-                ) : (
-                  <span className="truncate block" title={d.reason}>
-                    {d.reason}
-                  </span>
-                )}
+                <span className="truncate block" title={d.reason}>
+                  {d.reason}
+                </span>
               </DataTableCell>
               <DataTableCell columnKey="tickets" className="text-xs">
                 {(() => {
@@ -223,33 +191,12 @@ export function DiscountsList({ projectId, epics, canManage, tickets, statuses }
               </DataTableCell>
               {canManage && (
                 <DataTableCell columnKey="actions"><div className="flex items-center justify-end gap-1">
-                  {isEditing ? (
-                    <>
-                      <Button aria-label="Save discount" title="Save discount"
-                        size="icon"
-                        variant="ghost"
-                        className="h-6 w-6 text-health-good"
-                        onClick={() => saveEdit(d.id)}
-                        disabled={busy}
-                      >
-                        <Check className="h-3 w-3" />
-                      </Button>
-                      <Button aria-label="Cancel editing" title="Cancel editing"
-                        size="icon"
-                        variant="ghost"
-                        className="h-6 w-6"
-                        onClick={() => setEditingId(null)}
-                      >
-                        <X className="h-3 w-3" />
-                      </Button>
-                    </>
-                  ) : (
-                    <>
+                  <>
                       <Button aria-label="Edit discount" title="Edit discount"
                         size="icon"
                         variant="ghost"
                         className="h-6 w-6"
-                        onClick={() => startEdit(d.id, d.hours, d.reason)}
+                        onClick={() => setEditing(d)}
                       >
                         <Pencil className="h-3 w-3" />
                       </Button>
@@ -262,14 +209,22 @@ export function DiscountsList({ projectId, epics, canManage, tickets, statuses }
                       >
                         <Trash2 className="h-3 w-3" />
                       </Button>
-                    </>
-                  )}
+                  </>
                 </div></DataTableCell>
               )}
             </DataTableRow>
           );
         }}
       />
+      {canManage && (
+        <CreateDiscountsDialog
+          open={!!editing}
+          onOpenChange={(o) => !o && setEditing(null)}
+          projectId={projectId}
+          tickets={tickets}
+          editing={editing}
+        />
+      )}
     </div>
   );
 }
