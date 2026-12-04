@@ -13,6 +13,9 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { formatHours } from "@/lib/utils";
+import { Link } from "react-router-dom";
+import { TicketHoverPreview } from "@/features/tickets/TicketHoverPreview";
+import type { TicketRow } from "@/features/tickets/useProjectTickets";
 import { useEpicDiscounts } from "./useEpicDiscounts";
 import type { Epic } from "@/features/epics/useProjectEpics";
 
@@ -20,7 +23,12 @@ interface Props {
   projectId: string;
   epics: Epic[];
   canManage: boolean;
+  /** The project's tickets, used to show each discount's linked tickets. */
+  tickets?: TicketRow[];
+  statuses?: { id: string; name: string; color: string }[];
 }
+
+const MAX_TICKET_LINKS = 3;
 
 type SortKey = "epic" | "discipline" | "hours" | "reason" | "date";
 
@@ -30,7 +38,8 @@ const disciplineLabel: Record<string, string> = {
   Project: "Project",
 };
 
-export function DiscountsList({ projectId, epics, canManage }: Props) {
+export function DiscountsList({ projectId, epics, canManage, tickets, statuses }: Props) {
+  const ticketById = useMemo(() => new Map((tickets ?? []).map((t) => [t.id, t])), [tickets]);
   const { discounts, update, remove, busy } = useEpicDiscounts(projectId);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editHours, setEditHours] = useState("");
@@ -94,11 +103,12 @@ export function DiscountsList({ projectId, epics, canManage }: Props) {
     { key: "discipline", header: "Discipline", width: 150, minWidth: 120 },
     { key: "hours", header: "Hours", width: 110, minWidth: 90, align: "right" },
     { key: "reason", header: "Reason", width: 320, minWidth: 160 },
+    { key: "tickets", header: "Tickets", width: 190, minWidth: 110 },
     { key: "date", header: "Applies from", width: 160, minWidth: 140, align: "right" },
     ...(canManage ? [{ key: "actions", header: "Actions", width: 90, minWidth: 90 }] : []),
   ];
   columns.forEach((column) => {
-    if (column.key === "actions") return;
+    if (column.key === "actions" || column.key === "tickets") return;
     const key = column.key as SortKey;
     column.label = String(column.header);
     column.onSort = () => setSort((s) => ({ key, dir: s.key === key && s.dir === 1 ? -1 : 1 }));
@@ -145,6 +155,39 @@ export function DiscountsList({ projectId, epics, canManage }: Props) {
                     {d.reason}
                   </span>
                 )}
+              </DataTableCell>
+              <DataTableCell columnKey="tickets" className="text-xs">
+                {(() => {
+                  // Links to tickets that were deleted since are simply not shown.
+                  const linked = (d.ticket_ids ?? []).map((id) => ticketById.get(id)).filter(Boolean) as TicketRow[];
+                  if (linked.length === 0) return <span className="text-dimmer">—</span>;
+                  const hidden = linked.slice(MAX_TICKET_LINKS);
+                  return (
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      {linked.slice(0, MAX_TICKET_LINKS).map((t) => {
+                        const status = statuses?.find((s) => s.id === t.status_id);
+                        return (
+                          <TicketHoverPreview key={t.id} id={t.id} ticket={t} side="top" info={{
+                            formatted_id: t.formatted_id, title: t.title, ticket_type: t.ticket_type, epicName: t.epic_name,
+                            statusName: status?.name ?? null, statusColor: status?.color ?? null,
+                          }}>
+                            <Link
+                              to={`/projects/${projectId}?ticket=${t.id}`}
+                              className="font-mono text-dim hover:text-foreground hover:underline underline-offset-2"
+                            >
+                              {t.formatted_id}
+                            </Link>
+                          </TicketHoverPreview>
+                        );
+                      })}
+                      {hidden.length > 0 && (
+                        <span className="font-mono text-dimmer" title={hidden.map((t) => t.formatted_id).join(", ")}>
+                          +{hidden.length}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })()}
               </DataTableCell>
               <DataTableCell columnKey="date" className="text-right text-xs text-dimmer font-mono">
                 {canManage ? (

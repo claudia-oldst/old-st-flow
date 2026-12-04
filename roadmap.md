@@ -114,3 +114,10 @@
 - [x] Verify 72 focused tests and desktop/644×745 sample-data interactions: review pagination/graphs/column visibility/resizing, ticket opening/CR approval readback, Discount save/reopen/cancel/sort, Roadmap selection and sprint cells; preview build OK
 - [x] Document shared architecture and intentional exceptions: billing/admin matrices, portal expanded epic panels, health visualisations and print reports; CSV preview remains a specialised bounded import preview
 - [ ] Real signed-in verification — user-managed Supabase cannot mint a managed SSO session; no live data changed
+
+# Create Discount window
+- [x] Database: `ticket_ids` on discounts, project/non-Feedback check, restore carries links
+- [x] Shared draft window for Add tickets and Create discounts
+- [x] Reason, Epic, optional Tickets, FE/BE/Project hours, As of date; one line per filled field; hours prefilled from picked tickets
+- [x] Tickets column in the Discounts table (hover preview, opens the ticket)
+- [ ] Signed-in save against a real project — no managed SSO session; live discounts must not be created for testing

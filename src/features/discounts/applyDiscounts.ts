@@ -24,6 +24,8 @@ export interface EpicDiscount {
   updated_at: string;
   /** Date the discount takes effect (defaults to created_at for legacy rows). */
   applied_at?: string | null;
+  /** Tickets this discount relates to; reference only, never used in the maths. */
+  ticket_ids?: string[];
 }
 
 

@@ -100,6 +100,7 @@ export type Database = {
           id: string
           project_id: string
           reason: string
+          ticket_ids: string[]
           updated_at: string
         }
         ComputedFields: never
@@ -113,6 +114,7 @@ export type Database = {
           id?: string
           project_id: string
           reason: string
+          ticket_ids?: string[]
           updated_at?: string
         }
         Update: {
@@ -125,6 +127,7 @@ export type Database = {
           id?: string
           project_id?: string
           reason?: string
+          ticket_ids?: string[]
           updated_at?: string
         }
         Relationships: []

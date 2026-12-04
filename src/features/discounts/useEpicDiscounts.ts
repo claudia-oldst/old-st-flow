@@ -13,6 +13,8 @@ export interface CreateDiscountInput {
   reason: string;
   /** ISO date the discount takes effect (defaults to today server-side). */
   applied_at?: string;
+  /** Optional tickets this discount relates to (reference only). */
+  ticket_ids?: string[];
 }
 
 export function useEpicDiscounts(projectId: string | undefined) {
@@ -33,6 +35,7 @@ export function useEpicDiscounts(projectId: string | undefined) {
       return (data ?? []).map((d: any) => ({
         ...d,
         hours: Number(d.hours),
+        ticket_ids: d.ticket_ids ?? [],
       })) as EpicDiscount[];
     },
   });
@@ -60,6 +63,7 @@ export function useEpicDiscounts(projectId: string | undefined) {
         hours: r.hours,
         reason: r.reason.trim(),
         ...(r.applied_at ? { applied_at: r.applied_at } : {}),
+        ticket_ids: r.ticket_ids ?? [],
         created_by: user?.id ?? null,
       }));
       const { data, error } = await supabase

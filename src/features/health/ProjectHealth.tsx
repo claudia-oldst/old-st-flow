@@ -176,7 +176,7 @@ export function ProjectHealth({ projectId }: { projectId: string }) {
             Discounts ({discounts.length})
           </button>
           {!discountsCollapsed && (
-            <DiscountsList projectId={projectId} epics={epics} canManage={canManageDiscounts} />
+            <DiscountsList projectId={projectId} epics={epics} canManage={canManageDiscounts} tickets={allTickets} statuses={statuses} />
           )}
         </div>
       )}
@@ -234,6 +234,7 @@ export function ProjectHealth({ projectId }: { projectId: string }) {
         open={discountsOpen}
         onOpenChange={setDiscountsOpen}
         projectId={projectId}
+        tickets={allTickets}
       />
     </div>
   );

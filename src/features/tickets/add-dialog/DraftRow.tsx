@@ -1,5 +1,4 @@
-import { Trash2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { DraftCard } from "@/features/_shared/draft-dialog/DraftDialog";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -49,41 +48,21 @@ export function DraftRow({
     draft.assignees.fe.size + draft.assignees.be.size + draft.assignees.project.size;
 
   return (
-    <div
-      className={cn(
-        "rounded-xl hairline bg-white/[0.02] p-3 space-y-2",
-        titleEmpty && idx > 0 && "opacity-70"
-      )}
+    <DraftCard
+      idx={idx}
+      title={draft.title}
+      onTitleChange={(title) => onChange({ title })}
+      titlePlaceholder="Ticket title…"
+      dimmed={titleEmpty && idx > 0}
+      canDelete={canDelete}
+      onRemove={onRemove}
+      removeLabel="Remove ticket"
+      onTitleEnter={() => {
+        if (!isLast || !draft.title.trim()) return false;
+        onEnterAtLast();
+        return true;
+      }}
     >
-      <div className="flex items-start gap-2">
-        <span className="font-mono text-xs text-dimmer pt-2 w-6 shrink-0">{idx + 1}.</span>
-        <Input
-          autoFocus={idx === 0}
-          value={draft.title}
-          onChange={(e) => onChange({ title: e.target.value })}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && isLast && draft.title.trim()) {
-              e.preventDefault();
-              onEnterAtLast();
-            }
-          }}
-          placeholder="Ticket title…"
-          className="h-9 text-sm flex-1"
-        />
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={onRemove}
-          disabled={!canDelete}
-          aria-label="Remove ticket"
-          className="shrink-0"
-          type="button"
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
-      </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-12 gap-2 pl-8">
         {!lockType && <div className="md:col-span-2">
           <Select
             value={draft.type}
@@ -235,8 +214,6 @@ export function DraftRow({
             count={assigneeCount}
           />
         </div>}
-      </div>
-    </div>
+    </DraftCard>
   );
 }
-

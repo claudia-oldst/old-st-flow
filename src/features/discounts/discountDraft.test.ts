@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import { draftRows, newDiscountDraft, withEpic, withHours, withTickets, type DiscountDraft } from "./discountDraft";
+
+const tickets = [
+  { id: "t1", actual_frontend_hours: 2, actual_backend_hours: 1.5, actual_project_hours: 0 },
+  { id: "t2", actual_frontend_hours: 3.25, actual_backend_hours: 0, actual_project_hours: 1 },
+];
+const draft = (patch: Partial<DiscountDraft> = {}): DiscountDraft => ({
+  ...newDiscountDraft(), reason: "Goodwill credit", epicId: 7, appliedAt: new Date(2026, 11, 4), ...patch,
+});
+
+describe("discount lines from one draft", () => {
+  it("creates one line each for FE, BE and Project when all are filled", () => {
+    const rows = draftRows(draft({ fe: "2", be: "3", project: "1.5", ticketIds: ["t1"] }));
+    expect(rows.map((r) => [r.discipline, r.hours])).toEqual([["FE", 2], ["BE", 3], ["Project", 1.5]]);
+    for (const r of rows) {
+      expect(r).toMatchObject({ epic_id: 7, reason: "Goodwill credit", applied_at: "2026-12-04", ticket_ids: ["t1"] });
+    }
+  });
+  it("creates no line for a blank or zero field", () => {
+    expect(draftRows(draft({ fe: "", be: "4", project: "0" })).map((r) => r.discipline)).toEqual(["BE"]);
+  });
+  it("needs a reason, an epic and at least one field with hours", () => {
+    expect(draftRows(draft({ fe: "2", reason: "  " }))).toEqual([]);
+    expect(draftRows(draft({ fe: "2", epicId: null }))).toEqual([]);
+    expect(draftRows(draft())).toEqual([]);
+    expect(draftRows(draft({ fe: "2", be: "-1" }))).toEqual([]);
+  });
+  it("saves without tickets when none are picked", () => {
+    expect(draftRows(draft({ fe: "2" }))[0].ticket_ids).toEqual([]);
+  });
+});
+
+describe("hours filled from picked tickets", () => {
+  it("fills FE, BE and Project with the tickets' total actual hours", () => {
+    const d = withTickets(draft(), ["t1", "t2"], tickets);
+    expect([d.fe, d.be, d.project]).toEqual(["5.25", "1.5", "1"]);
+  });
+  it("does not overwrite hours the user typed", () => {
+    const typed = withHours(withTickets(draft(), ["t1"], tickets), "fe", "0.5");
+    const d = withTickets(typed, ["t1", "t2"], tickets);
+    expect([d.fe, d.be, d.project]).toEqual(["0.5", "1.5", "1"]);
+  });
+  it("clears untouched hours and the selection when the epic changes", () => {
+    const d = withEpic(withHours(withTickets(draft(), ["t1"], tickets), "be", "9"), 8, tickets);
+    expect(d).toMatchObject({ epicId: 8, ticketIds: [], fe: "", be: "9", project: "" });
+  });
+});
