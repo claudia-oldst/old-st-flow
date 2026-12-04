@@ -18,18 +18,18 @@
 
 ## Database change (needs your approval before it is applied)
 
-- A new list, `epic_discount_tickets`, linking a discount line to tickets (discount, ticket). No change to existing discounts, tickets or figures.
-- Same access as discounts: project members and PM/BA can view; only PM/BA rights can add or remove links.
-- A rule that a linked ticket must belong to the discount's project and cannot be Feedback.
-- Deleting a discount or a ticket removes its links.
-- Archive, restore and purge are extended so links survive archiving; older archives restore with no links.
+- One new column on the existing discounts list, `ticket_ids`, holding the tickets a discount line relates to. It starts empty for the 9 existing discounts; no other discount, ticket or figure changes. No new table.
+- Access stays as it is for discounts: project members and PM/BA can view; only PM/BA rights can create or change.
+- The existing discount check is extended so a linked ticket must belong to the discount's project and cannot be Feedback.
+- If a linked ticket is later deleted, the table simply stops showing it (the discount itself is untouched).
+- Archive and restore are extended to carry the column, so links survive archiving; older archives restore with no links.
 
 ## Technical details
 
-- Migration: `CREATE TABLE public.epic_discount_tickets (discount_id uuid references epic_discounts on delete cascade, ticket_id uuid references tickets on delete cascade, created_at, primary key (discount_id, ticket_id))`, index on `ticket_id`, grants to `authenticated`/`service_role`, RLS mirroring `epic_discounts` via the parent row, validation trigger, realtime publication.
-- Update `get_project_archive_payload`, `purge_project_children`, `rehydrate_project`, and the row counts in `archive-project/index.ts`; round-trip a fresh payload and one without the new key.
+- Migration: `ALTER TABLE public.epic_discounts ADD COLUMN ticket_ids uuid[] NOT NULL DEFAULT '{}'`; extend `validate_epic_discount` to check every id is a non-Feedback ticket of `NEW.project_id`. Existing grants, RLS and realtime already cover the column.
+- `get_project_archive_payload` already emits the column via `to_jsonb`; update the `rehydrate_project` discount insert to restore `ticket_ids` (defaulting to `'{}'` for older payloads) and confirm restored tickets keep the ids the column points at, remapping if they do not. Round-trip a fresh payload and one without the field. Purge needs no change.
 - Extract the frame of `AddTicketsDialog` and the card chrome of `add-dialog/DraftRow` (number, title input, remove button, field grid, Enter-adds-another) into `src/features/_shared/draft-dialog/` (`DraftDialog`, `DraftCard`). `AddTicketsDialog` and `CreateDiscountsDialog` both render through it and pass their own fields; ticket-only fields (type, parent, status, assignees) and each feature's save logic stay in their own feature, so neither imports the other.
 - `CreateDiscountsDialog.tsx` supplies the discount fields using `EpicSelect` and the shared multi-select; ticket options come from the project ticket cache (carries `actual_frontend_hours` / `actual_backend_hours` / `actual_project_hours`).
-- `useEpicDiscounts.createMany` inserts the discount rows, then the links for each created row; the list query embeds linked ticket IDs.
+- `useEpicDiscounts.createMany` inserts each discount row with its `ticket_ids`; the list query already selects `*`. Ids not found in the project ticket cache are skipped when rendering.
 - `DiscountsList.tsx` adds the Tickets column through the shared `DataTable`, using `TicketHoverPreview`.
-- Tests: existing Add tickets tests still pass through the shared frame; FE+BE+Project produce three lines; a blank field produces none; ticket selection prefills actual totals and does not overwrite an edited value; links saved for every created line.
+- Tests: existing Add tickets tests still pass through the shared frame; FE+BE+Project produce three lines; a blank field produces none; ticket selection prefills actual totals and does not overwrite an edited value; `ticket_ids` saved on every created line.
