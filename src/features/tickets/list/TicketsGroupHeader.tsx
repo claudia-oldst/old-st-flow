@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { HTMLAttributes } from "react";
-import { Check, ChevronDown, ChevronRight, GripVertical, Pencil, X } from "lucide-react";
+import { Check, GripVertical, Pencil, X } from "lucide-react";
+import { GroupHeader } from "@/features/_shared/table/GroupHeader";
 import { Input } from "@/components/ui/input";
 import { useProjectEpics } from "@/features/epics/useProjectEpics";
 import { toast } from "@/hooks/use-toast";
@@ -60,11 +61,15 @@ export function TicketsGroupHeader({
     }
   };
 
-  const Chevron = isCollapsed ? ChevronRight : ChevronDown;
-
   return (
-    <div className="group w-full flex items-center gap-2 px-4 py-3 hairline-b text-left hover:bg-white/[0.02] transition">
-      {dragHandleProps && (
+    <GroupHeader
+      label={label}
+      count={<>{count}{loadingMore ? "+" : ""}</>}
+      color={color}
+      isCollapsed={isCollapsed}
+      onToggle={onToggle}
+      hideLabel={editing}
+      leading={dragHandleProps && (
         <span
           {...dragHandleProps}
           aria-label={`Drag to reorder ${label}`}
@@ -73,27 +78,7 @@ export function TicketsGroupHeader({
           <GripVertical className="h-3.5 w-3.5" />
         </span>
       )}
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-label={isCollapsed ? "Expand group" : "Collapse group"}
-        className="flex items-center gap-2 min-w-0 flex-1 text-left"
-      >
-        <Chevron className="h-3.5 w-3.5 text-dimmer shrink-0" />
-        {color && (
-          <span
-            className="h-2 w-2 rounded-full shrink-0"
-            style={{ background: color }}
-          />
-        )}
-        {!editing && (
-          <>
-            <span className="text-sm font-medium truncate">{label}</span>
-            <span className="text-xs text-dimmer font-mono ml-1">{count}{loadingMore ? "+" : ""}</span>
-          </>
-        )}
-      </button>
-
+    >
       {editing ? (
         <div className="flex items-center gap-1 flex-1 min-w-0">
           <Input
@@ -143,6 +128,6 @@ export function TicketsGroupHeader({
           </button>
         )
       )}
-    </div>
+    </GroupHeader>
   );
 }

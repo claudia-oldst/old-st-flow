@@ -7,7 +7,7 @@ const STATUS_CLASS: Record<string, string> = {
   rejected: "bg-health-bad/15 text-health-bad ring-health-bad/30",
 };
 
-const STATUS_DOT_CLASS: Record<string, string> = {
+export const STATUS_DOT_CLASS: Record<string, string> = {
   approved: "bg-health-good",
   pending: "bg-health-warn",
   rejected: "bg-health-bad",

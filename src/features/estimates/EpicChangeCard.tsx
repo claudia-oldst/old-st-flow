@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { format } from "date-fns";
 import type { ChangeRow } from "./useAllEstimateChanges";
-import { EpicReviewCard } from "@/features/_shared/estimate-ui/EpicReviewCard";
+import { EpicReviewCard, type ReviewGroupControl } from "@/features/_shared/estimate-ui/EpicReviewCard";
 import { computeEpicTotals, resolveChartRange } from "./epic-change/useEpicChange";
 import { EpicChangeRow } from "./EpicChangeRow";
 import { historyRange } from "@/features/_shared/review-list/reviewList";
@@ -53,6 +53,8 @@ interface Props {
   onReject: (row: ChangeRow) => void;
   onOpenTicket?: (ticketId: string) => void;
   defaultOpen?: boolean;
+  /** Tickets-style group header with caller-owned collapse. */
+  group?: ReviewGroupControl;
   range?: { from: Date; to: Date };
   /** Total discount hours for this epic across all disciplines. */
   discountHours?: number;
@@ -60,7 +62,7 @@ interface Props {
 
 export function EpicChangeCard({
   epicName, projectAcronym, tickets, changes, approvedChanges,
-  onApprove, onReject, onOpenTicket, defaultOpen, range, discountHours = 0, analytics, hiddenCols,
+  onApprove, onReject, onOpenTicket, defaultOpen, range, discountHours = 0, analytics, hiddenCols, group,
 }: Props) {
   const totals = useMemo(
     () => computeEpicTotals(tickets, changes, discountHours),
@@ -109,6 +111,8 @@ export function EpicChangeCard({
       chartData={chartData}
       defaultOpen={defaultOpen}
       analytics={analytics}
+      group={group}
+      count={changes.length}
     >
       <DataTable columns={reviewTableColumns(CHANGE_COLUMNS, hiddenCols)} items={changes} rowKey={(change) => change.id}
         storageKey="pulse:estimate-revisions:column-widths"

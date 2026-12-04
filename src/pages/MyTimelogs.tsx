@@ -12,13 +12,9 @@ import type { JsonLogDraft } from "@/features/timelog/my-timelogs/json/parseTime
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { GroupBySelect } from "@/features/_shared/table/GroupBySelect";
+import { GroupCollapseAllButton } from "@/features/_shared/table/GroupHeader";
+import { useGroupCollapse } from "@/features/_shared/table/useGroupCollapse";
 import { DateRangeControl, type DateRange } from "@/features/_shared/DateRangeControl";
 import { MultiSelectFilter } from "@/features/_shared/filters/MultiSelectFilter";
 import { ListPagination } from "@/components/ListPagination";
@@ -59,7 +55,6 @@ export default function MyTimelogs() {
     [],
   );
   const [page, setPage] = useState(1);
-  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const [adding, setAdding] = useState(false);
   const [pasteOpen, setPasteOpen] = useState(false);
   const [jsonDrafts, setJsonDrafts] = useState<JsonLogDraft[]>([]);
@@ -85,6 +80,8 @@ export default function MyTimelogs() {
   const totalHours = filtered.reduce((s, l) => s + l.hours, 0);
   const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const groups = useGroupedLogs(paged, groupBy);
+  // Time groups start open: the page is a reading view of your own entries.
+  const collapse = useGroupCollapse(groups.map((g) => g.key), false);
 
   const openEdit = (row: MyLogRow) => {
     if (!user) return;
@@ -144,25 +141,8 @@ export default function MyTimelogs() {
       </div>
 
       <div className="sticky top-14 z-30 -mx-4 sm:-mx-6 px-4 sm:px-6 py-3 mb-4 flex items-center gap-3 flex-wrap bg-background/85 backdrop-blur-md hairline-b">
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-dim">Group by</span>
-          <Select
-            value={groupBy}
-            onValueChange={(v) => {
-              setGroupBy(v as LogGroupBy);
-              setPage(1);
-            }}
-          >
-            <SelectTrigger className="h-8 text-xs w-[120px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="month">Month</SelectItem>
-              <SelectItem value="week">Week</SelectItem>
-              <SelectItem value="day">Day</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        <GroupBySelect value={groupBy} onChange={(v) => { setGroupBy(v); setPage(1); }}
+          options={[{ value: "month", label: "Month" }, { value: "week", label: "Week" }, { value: "day", label: "Day" }]} />
 
         <MultiSelectFilter
           label="Project"
@@ -222,10 +202,13 @@ export default function MyTimelogs() {
         </div>
       ) : (
         <div className="space-y-4">
+          {groups.length > 1 && (
+            <GroupCollapseAllButton allCollapsed={collapse.allCollapsed} onToggle={collapse.toggleAll} />
+          )}
           <TimelogGroupList
             groups={groups}
-            collapsed={collapsed}
-            onToggle={(key) => setCollapsed((c) => ({ ...c, [key]: !c[key] }))}
+            isCollapsed={collapse.isCollapsed}
+            onToggle={collapse.toggle}
             onOpen={openEdit}
             user={user ? { name: user.name, avatar_color: user.avatar_color } : null}
           />

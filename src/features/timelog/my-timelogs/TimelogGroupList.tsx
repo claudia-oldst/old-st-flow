@@ -1,8 +1,8 @@
 import { format } from "date-fns";
 import { formatLoggedAt } from "@/lib/reportingTz";
-import { ChevronDown } from "lucide-react";
+import { GroupHeader } from "@/features/_shared/table/GroupHeader";
 import { MemberAvatar } from "@/components/MemberAvatar";
-import { cn, displayTitle, formatHours } from "@/lib/utils";
+import { displayTitle, formatHours } from "@/lib/utils";
 import type { MyLogRow } from "./useMyTimeLogs";
 
 interface LogGroup {
@@ -15,13 +15,13 @@ interface LogGroup {
 /** Collapsible grouped list of a user's own time logs. */
 export function TimelogGroupList({
   groups,
-  collapsed,
+  isCollapsed: groupCollapsed,
   onToggle,
   onOpen,
   user,
 }: {
   groups: LogGroup[];
-  collapsed: Record<string, boolean>;
+  isCollapsed: (key: string) => boolean;
   onToggle: (key: string) => void;
   onOpen: (row: MyLogRow) => void;
   user: { name: string; avatar_color: string } | null;
@@ -29,21 +29,12 @@ export function TimelogGroupList({
   return (
     <>
       {groups.map((g) => {
-        const isCollapsed = !!collapsed[g.key];
+        const isCollapsed = groupCollapsed(g.key);
         return (
           <div key={g.key} className="glass rounded-2xl overflow-hidden">
-            <button
-              type="button"
-              onClick={() => onToggle(g.key)}
-              className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-white/[0.02] transition text-left"
-            >
-              <ChevronDown
-                className={cn("h-3.5 w-3.5 text-dimmer transition", isCollapsed && "-rotate-90")}
-              />
-              <span className="text-sm font-medium">{g.label}</span>
-              <span className="text-[11px] text-dimmer">{g.rows.length} entries</span>
-              <span className="ml-auto font-mono text-sm">{formatHours(g.hours)}</span>
-            </button>
+            <GroupHeader label={g.label} count={g.rows.length} isCollapsed={isCollapsed} onToggle={() => onToggle(g.key)}>
+              <span className="font-mono text-sm shrink-0">{formatHours(g.hours)}</span>
+            </GroupHeader>
             {!isCollapsed && (
               <div className="divide-y divide-white/5">
                 {g.rows.map((l) => (

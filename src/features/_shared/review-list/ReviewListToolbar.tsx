@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { GroupBySelect } from "@/features/_shared/table/GroupBySelect";
 import type { ReviewGroupBy, ReviewSort } from "./reviewList";
 import type { ReviewColumn } from "./useHiddenColumns";
 
@@ -42,13 +43,8 @@ export function ReviewListToolbar(p: Props) {
       </div>
       {p.children}
       <div className="h-5 w-px bg-white/10 mx-1" />
-      <span className="text-xs text-dim">Group by</span>
-      <Select value={p.groupBy} onValueChange={(v) => p.onGroupBy(v as ReviewGroupBy)}>
-        <SelectTrigger className="h-8 text-xs w-[150px]"><SelectValue /></SelectTrigger>
-        <SelectContent>
-          {p.groupOptions.map((g) => <SelectItem key={g} value={g}>{GROUP_LABEL[g]}</SelectItem>)}
-        </SelectContent>
-      </Select>
+      <GroupBySelect value={p.groupBy} onChange={p.onGroupBy}
+        options={p.groupOptions.map((g) => ({ value: g, label: GROUP_LABEL[g] }))} />
       <span className="text-xs text-dim">Sort</span>
       <Select value={p.sort} onValueChange={(v) => p.onSort(v as ReviewSort)}>
         <SelectTrigger className="h-8 text-xs w-[140px]"><SelectValue /></SelectTrigger>

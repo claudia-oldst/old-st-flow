@@ -28,6 +28,9 @@ import {
   type ReviewGroupBy, type ReviewSort,
 } from "@/features/_shared/review-list/reviewList";
 import { CHANGE_COLUMNS } from "@/features/estimates/EpicChangeCard";
+import { GroupCollapseAllButton } from "@/features/_shared/table/GroupHeader";
+import { useGroupCollapse } from "@/features/_shared/table/useGroupCollapse";
+import { STATUS_DOT_CLASS } from "@/features/_shared/estimate-ui/StatusBadge";
 import { paginateReviewRows } from "@/features/_shared/review-list/reviewPagination";
 
 const SORT_OPTIONS: Array<{ value: ReviewSort; label: string }> = [
@@ -158,6 +161,14 @@ export function ProjectChangeRequests({ projectId }: { projectId: string }) {
   const pagedEpics = epicGroups.slice((effectivePage - 1) * pageSize, effectivePage * pageSize);
   const pagedOthers = groupBy === "none" ? otherGroups : otherGroups.slice((effectivePage - 1) * pageSize, effectivePage * pageSize);
 
+  const shownKeys = (groupBy === "epic" ? pagedEpics : pagedOthers).map((g) => g.key);
+  const collapse = useGroupCollapse(shownKeys);
+  const groupControl = (key: string) => ({
+    collapsed: collapse.isCollapsed(key), onToggle: () => collapse.toggle(key),
+    flat: groupBy === "none",
+    colorClassName: key.startsWith("s:") ? STATUS_DOT_CLASS[key.slice(2)] : undefined,
+  });
+
   const {
     rejectTarget,
     setRejectTarget,
@@ -209,6 +220,9 @@ export function ProjectChangeRequests({ projectId }: { projectId: string }) {
       ) : (
         <>
           <div className="space-y-3">
+            {groupBy !== "none" && shownKeys.length > 1 && (
+              <GroupCollapseAllButton allCollapsed={collapse.allCollapsed} onToggle={collapse.toggleAll} />
+            )}
             {groupBy === "epic" && pagedEpics.map((g) => {
               const epicIdNum = g.key.startsWith("e:") ? Number(g.key.slice(2)) : null;
               const dh = epicIdNum != null
@@ -220,7 +234,7 @@ export function ProjectChangeRequests({ projectId }: { projectId: string }) {
                   projectAcronym={g.projectAcronym} projectId={g.projectId}
                   tickets={g.tickets} changes={g.changes} approvedChanges={g.approvedChanges}
                   onApprove={handleApprove} onReject={handleReject} onOpenTicket={setOpenTicketId}
-                  defaultOpen analytics="toggle" hiddenCols={hiddenPos} discountHours={dh}
+                  analytics="toggle" hiddenCols={hiddenPos} discountHours={dh} group={groupControl(g.key)}
                 />
               );
             })}
@@ -229,7 +243,7 @@ export function ProjectChangeRequests({ projectId }: { projectId: string }) {
                 key={g.key} epicKey={g.key} epicName={g.title}
                 tickets={[]} changes={g.items} approvedChanges={[]}
                 onApprove={handleApprove} onReject={handleReject} onOpenTicket={setOpenTicketId}
-                defaultOpen analytics="none" hiddenCols={hiddenPos}
+                analytics="none" hiddenCols={hiddenPos} group={groupControl(g.key)}
               />
             ))}
           </div>

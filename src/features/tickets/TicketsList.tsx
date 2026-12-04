@@ -1,14 +1,14 @@
-import { useMemo, useState, type ReactNode } from "react";
-import { ChevronsDownUp, ChevronsUpDown } from "lucide-react";
+import { useMemo, type ReactNode } from "react";
 import { useStatuses } from "@/features/statuses/useStatuses";
 import type { TicketRow } from "@/features/tickets/useProjectTickets";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { GroupCollapseAllButton } from "@/features/_shared/table/GroupHeader";
+import { useGroupCollapse } from "@/features/_shared/table/useGroupCollapse";
 import { COLS, ColKey, GroupBy, STORAGE_KEY } from "./list/columns";
 import type { ColumnDisplayPrefs } from "./useColumnDisplayPrefs";
 import { useTicketsSort } from "./list/useTicketsSort";
 import { DataTable, type DataTableColumn } from "@/features/_shared/table/DataTable";
 import { useTableColumnResize } from "@/features/_shared/table/useTableColumnResize";
-import { Button } from "@/components/ui/button";
 import { useTicketsGrouping } from "./list/useTicketsGrouping";
 import { TicketsListHeader } from "./list/TicketsListHeader";
 import { TicketsGroupHeader } from "./list/TicketsGroupHeader";
@@ -73,7 +73,6 @@ export function TicketsList({
 
   const selectionEnabled = !!selectedIds && !!onToggleSelect;
   const { statuses } = useStatuses();
-  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
   const { sort, toggleSort, sortTickets } = useTicketsSort(statuses, poolData, mentionSortIds);
 
@@ -118,38 +117,19 @@ export function TicketsList({
   const drag = useEpicGroupDrag(groupBy === "epic" ? projectId : undefined, canEditEpics);
   const groups = useTicketsGrouping({ tickets, statuses, groupBy, epicOrder: drag.epicOrder });
 
-  if (tickets.length === 0) return null;
+  const collapse = useGroupCollapse(groups.map((g) => g.key));
 
-  const allCollapsed = groups.length > 0 && groups.every((g) => (collapsed[g.key] ?? true));
-  const toggleAll = () =>
-    setCollapsed(allCollapsed ? Object.fromEntries(groups.map((g) => [g.key, false])) : {});
+  if (tickets.length === 0) return null;
 
   return (
     <TooltipProvider>
       <div className="flex flex-col gap-3">
         {groupBy !== "none" && groups.length > 1 && (
-          <div className="flex justify-end -mb-1">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon"
-                  onClick={toggleAll}
-                  className="h-7 w-7 text-dimmer hover:bg-surface-2 transition"
-                  aria-label={allCollapsed ? "Expand all groups" : "Collapse all groups"}
-                >
-                  {allCollapsed ? (
-                    <ChevronsUpDown className="h-3.5 w-3.5" />
-                  ) : (
-                    <ChevronsDownUp className="h-3.5 w-3.5" />
-                  )}
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>{allCollapsed ? "Expand all groups" : "Collapse all groups"}</TooltipContent>
-            </Tooltip>
-          </div>
+          <GroupCollapseAllButton allCollapsed={collapse.allCollapsed} onToggle={collapse.toggleAll} />
         )}
         {groups.map((rawGroup) => {
           const g = { ...rawGroup, tickets: sortTickets(rawGroup.tickets) };
-          const isCollapsed = groupBy === "none" ? false : (collapsed[g.key] ?? true);
+          const isCollapsed = groupBy === "none" ? false : collapse.isCollapsed(g.key);
           const ids = g.tickets.map((t) => t.id);
           return (
             <div
@@ -164,9 +144,7 @@ export function TicketsList({
                   loadingMore={loadingMore}
                   color={g.color}
                   isCollapsed={isCollapsed}
-                  onToggle={() =>
-                    setCollapsed((c) => ({ ...c, [g.key]: !(c[g.key] ?? true) }))
-                  }
+                  onToggle={() => collapse.toggle(g.key)}
                   epicId={
                     canEditEpics && groupBy === "epic" && /^\d+$/.test(g.key)
                       ? Number(g.key)

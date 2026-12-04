@@ -3,6 +3,7 @@ import { BarChart3, ChevronDown } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { GroupHeader } from "@/features/_shared/table/GroupHeader";
 import { Stat } from "./Stat";
 import { EpicMiniTrendChart } from "./EpicMiniTrendChart";
 
@@ -11,6 +12,14 @@ export interface EpicReviewTotals {
   current: number;
   projected: number;
   actual: number;
+}
+
+export interface ReviewGroupControl {
+  collapsed: boolean;
+  onToggle: () => void;
+  /** No grouping: just the table, without a header. */
+  flat?: boolean;
+  colorClassName?: string;
 }
 
 interface Props {
@@ -23,6 +32,10 @@ interface Props {
   discountHours?: number;
   chartData: ComponentProps<typeof EpicMiniTrendChart>["data"];
   defaultOpen?: boolean;
+  /** Present on operational lists: the card becomes a Tickets-style group, collapse owned by the caller. */
+  group?: ReviewGroupControl;
+  /** Rows shown in the group, displayed beside its name. */
+  count?: number;
   /** The shared table; this wrapper owns only the review summary and graph. */
   children: ReactNode;
 }
@@ -30,7 +43,7 @@ interface Props {
 /** Shared collapsible epic card used by Change Requests and Estimate Revisions. */
 export function EpicReviewCard({
   projectAcronym, epicName, subtitle, totals, discountHours = 0, chartData,
-  defaultOpen, children, analytics = "inline",
+  defaultOpen, children, analytics = "inline", group, count,
 }: Props) {
   const [open, setOpen] = useState(!!defaultOpen);
   const [showStats, setShowStats] = useState(false);
@@ -50,6 +63,34 @@ export function EpicReviewCard({
       {chartData.length > 1 && <EpicMiniTrendChart data={chartData} />}
     </>
   );
+
+  if (group) {
+    const withStats = analytics !== "none" && !group.flat;
+    return (
+      <div className="glass rounded-2xl overflow-hidden">
+        {!group.flat && (
+          <GroupHeader label={epicName} count={count ?? ""} colorClassName={group.colorClassName}
+            isCollapsed={group.collapsed} onToggle={group.onToggle}>
+            {withStats && (
+              <Button variant="ghost" size="sm" type="button" aria-expanded={showStats}
+                onClick={() => setShowStats((v) => !v)}
+                className="h-7 px-2 gap-1.5 text-xs text-dimmer hover:text-foreground hover:bg-surface-2 shrink-0">
+                <BarChart3 className="h-3.5 w-3.5" />
+                {showStats ? "Hide analytics" : "Show analytics"}
+              </Button>
+            )}
+          </GroupHeader>
+        )}
+        {withStats && showStats && (
+          <div className="px-4 py-3 space-y-3 hairline-b">
+            <div className="text-xs text-dimmer">{subtitle}</div>
+            {stats}
+          </div>
+        )}
+        {(group.flat || !group.collapsed) && children}
+      </div>
+    );
+  }
 
   return (
     <div className="glass rounded-2xl overflow-hidden">

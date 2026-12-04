@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { format } from "date-fns";
 import type { TicketRow } from "@/features/tickets/useProjectTickets";
-import { EpicReviewCard } from "@/features/_shared/estimate-ui/EpicReviewCard";
+import { EpicReviewCard, type ReviewGroupControl } from "@/features/_shared/estimate-ui/EpicReviewCard";
 import { crEstimate, computeCRTotals } from "./epic-cr/useEpicCR";
 import { useCRDeciderNames } from "./epic-cr/useCRDeciderNames";
 import { EpicCRRow } from "./EpicCRRow";
@@ -35,6 +35,8 @@ interface Props {
   onReject: (t: TicketRow) => void;
   onOpenTicket?: (t: TicketRow) => void;
   defaultOpen?: boolean;
+  /** Tickets-style group header with caller-owned collapse. */
+  group?: ReviewGroupControl;
   range?: { from: Date; to: Date };
   hideReject?: boolean;
   /** Total discount hours for this epic across all disciplines. */
@@ -47,7 +49,7 @@ export function EpicCRCard({
   epicName, projectAcronym, baselineTickets, filteredCRs, allCRs,
   canReview, onApprove, onReject, onOpenTicket, defaultOpen, range, hideReject,
   discountHours = 0,
-  ratePerHour, analytics, hiddenCols,
+  ratePerHour, analytics, hiddenCols, group,
 }: Props) {
   const columns = reviewTableColumns(crColumns(ratePerHour !== undefined), hiddenCols);
 
@@ -104,6 +106,8 @@ export function EpicCRCard({
       chartData={chartData}
       defaultOpen={defaultOpen}
       analytics={analytics}
+      group={group}
+      count={filteredCRs.length}
     >
       <DataTable columns={columns} items={filteredCRs} rowKey={(ticket) => ticket.id}
         storageKey={ratePerHour !== undefined ? "pulse:portal-cr:column-widths" : "pulse:change-requests:column-widths"}

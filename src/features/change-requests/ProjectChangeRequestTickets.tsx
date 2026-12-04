@@ -32,6 +32,9 @@ const SORT_OPTIONS: Array<{ value: ReviewSort; label: string }> = [
 import { useEpicDiscounts } from "@/features/discounts/useEpicDiscounts";
 import { discountTotalsByEpic, sumTotals } from "@/features/discounts/applyDiscounts";
 import { ListPagination } from "@/components/ListPagination";
+import { GroupCollapseAllButton } from "@/features/_shared/table/GroupHeader";
+import { useGroupCollapse } from "@/features/_shared/table/useGroupCollapse";
+import { STATUS_DOT_CLASS } from "@/features/_shared/estimate-ui/StatusBadge";
 import { paginateReviewRows } from "@/features/_shared/review-list/reviewPagination";
 
 const STATUS_OPTIONS = [
@@ -168,6 +171,15 @@ export function ProjectChangeRequestTickets({ projectId }: { projectId: string }
       });
   }, [crTickets, filteredCRs, baselineTickets, epics]);
 
+  const shownGroups = groups.filter((g) => g.filtered.length > 0);
+  const shownKeys = groupBy === "epic" ? shownGroups.map((g) => g.key) : otherGroups.map((g) => g.key);
+  const collapse = useGroupCollapse(shownKeys);
+  const groupControl = (key: string) => ({
+    collapsed: collapse.isCollapsed(key), onToggle: () => collapse.toggle(key),
+    flat: groupBy === "none",
+    colorClassName: key.startsWith("s:") ? STATUS_DOT_CLASS[key.slice(2)] : undefined,
+  });
+
   const handleApprove = async (t: TicketRow) => {
     if (!user) return toast.error("Sign in first");
     const { error } = await supabase
@@ -228,15 +240,18 @@ export function ProjectChangeRequestTickets({ projectId }: { projectId: string }
         </div>
       ) : (
         <div className="space-y-3">
+          {groupBy !== "none" && shownKeys.length > 1 && (
+            <GroupCollapseAllButton allCollapsed={collapse.allCollapsed} onToggle={collapse.toggleAll} />
+          )}
           {groupBy !== "epic" && otherGroups.map((g) => (
             <EpicCRCard
               key={g.key} epicKey={g.key} epicName={g.title}
               baselineTickets={[]} filteredCRs={g.items} allCRs={groupBy === "none" ? filteredCRs : g.items}
               canReview={canReview} onApprove={handleApprove} onReject={handleReject}
-              onOpenTicket={(t) => setOpenTicket(t)} defaultOpen analytics="none" hiddenCols={hiddenPos}
+              onOpenTicket={(t) => setOpenTicket(t)} analytics="none" hiddenCols={hiddenPos} group={groupControl(g.key)}
             />
           ))}
-          {groupBy === "epic" && groups.filter((g) => g.filtered.length > 0).map((g) => {
+          {groupBy === "epic" && shownGroups.map((g) => {
             const dh = g.epicId != null
               ? sumTotals(discountByEpic.get(g.epicId) ?? { FE: 0, BE: 0, Project: 0 })
               : 0;
@@ -253,7 +268,7 @@ export function ProjectChangeRequestTickets({ projectId }: { projectId: string }
                 onApprove={handleApprove}
                 onReject={handleReject}
                 onOpenTicket={(t) => setOpenTicket(t)}
-                defaultOpen
+                group={groupControl(g.key)}
                 analytics="toggle"
                 hiddenCols={hiddenPos}
                 discountHours={dh}
