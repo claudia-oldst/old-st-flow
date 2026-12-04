@@ -7,7 +7,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { DraftCard, DraftDialog } from "@/features/_shared/draft-dialog/DraftDialog";
-import { MultiSelectFilter } from "@/features/_shared/filters/MultiSelectFilter";
+import { TicketMultiSelect } from "@/features/_shared/tickets/TicketMultiSelect";
 import { EpicSelect } from "@/features/epics/EpicSelect";
 import type { TicketRow } from "@/features/tickets/useProjectTickets";
 import { useEpicDiscounts } from "./useEpicDiscounts";
@@ -93,8 +93,7 @@ export function CreateDiscountsDialog({ open, onOpenChange, projectId, tickets =
       {drafts.map((d, idx) => {
         const started = !!d.reason.trim();
         const options = d.epicId === null ? [] : linkable
-          .filter((t) => t.epic_id === d.epicId)
-          .map((t) => ({ value: t.id, label: `${t.formatted_id} ${t.title}` }));
+          .filter((t) => t.epic_id === d.epicId);
         const noHours = started && d.epicId !== null && (editing ? !patch : draftRows(d).length === 0);
         return (
           <DraftCard
@@ -109,7 +108,7 @@ export function CreateDiscountsDialog({ open, onOpenChange, projectId, tickets =
             onRemove={() => remove(d.key)}
             removeLabel="Remove discount"
           >
-            <div className="md:col-span-3">
+            <div className="min-w-0 md:col-span-3">
               <EpicSelect
                 projectId={projectId}
                 value={d.epicId}
@@ -122,27 +121,23 @@ export function CreateDiscountsDialog({ open, onOpenChange, projectId, tickets =
               )}
             </div>
 
-            <div className="md:col-span-3">
-              {d.epicId === null ? (
-                <Button type="button" variant="outline" disabled className="h-8 w-full justify-start text-xs font-normal text-dimmer">
-                  Tickets (pick an epic first)
-                </Button>
-              ) : (
-                <MultiSelectFilter
-                  label="Tickets"
-                  fieldPlaceholder="Tickets (optional)…"
-                  contentClassName="w-[min(440px,calc(100vw-2rem))]"
-                  options={options}
+            <div className="min-w-0 md:col-span-5">
+                <TicketMultiSelect
+                  placeholder={d.epicId === null ? "Tickets (pick an epic first)" : "Tickets (optional)…"}
+                  disabled={d.epicId === null}
+                  tickets={options}
                   // Links to tickets deleted since are left out of the selection.
-                  selected={d.ticketIds.filter((id) => options.some((o) => o.value === id))}
-                  onChange={(ids) => change(d.key, (x) => withTickets(x, ids))}
-                  searchable
+                  selected={d.ticketIds.filter((id) => options.some((o) => o.id === id))}
+                  onToggle={(t) => change(d.key, (x) => {
+                    const validIds = x.ticketIds.filter((id) => options.some((o) => o.id === id));
+                    return withTickets(x, validIds.includes(t.id)
+                      ? validIds.filter((id) => id !== t.id) : [...validIds, t.id]);
+                  })}
                 />
-              )}
             </div>
 
             {hoursFields.map(({ field, label }) => (
-              <div key={field} className="md:col-span-1">
+              <div key={field} className="min-w-0 md:col-span-2 md:row-start-2">
                 <Input
                   value={d[field]}
                   onChange={(e) => change(d.key, (x) => withHours(x, field, e.target.value))}
@@ -158,7 +153,7 @@ export function CreateDiscountsDialog({ open, onOpenChange, projectId, tickets =
               </div>
             ))}
 
-            <div className="col-span-2 md:col-span-3">
+            <div className="min-w-0 col-span-2 md:col-span-4 md:col-start-9 md:row-start-1">
               <Popover>
                 <PopoverTrigger asChild>
                   <Button
@@ -168,8 +163,8 @@ export function CreateDiscountsDialog({ open, onOpenChange, projectId, tickets =
                     className="h-8 w-full justify-start gap-1.5 px-3 text-xs font-normal"
                   >
                     <CalendarIcon className="h-3.5 w-3.5 shrink-0 opacity-60" />
-                    <span className="text-dimmer">As of</span>
-                    <span className="truncate">{format(d.appliedAt, "d MMM yyyy")}</span>
+                    <span className="text-dimmer shrink-0">As of</span>
+                    <span className="min-w-0 truncate">{format(d.appliedAt, "d MMM yyyy")}</span>
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-auto p-0" align="end">

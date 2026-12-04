@@ -123,3 +123,8 @@
 - [ ] Signed-in save against a real project — no managed SSO session; live discounts must not be created for testing
 - [x] Edit a discount in the same window (one line: reason, epic, tickets, hours, date)
 - [x] Create Discount follows the Create Ticket card pattern; tickets use the shared multi-select and never fill in hours
+
+# Discount ticket picker overflow
+- [x] Reuse My Time Logs Create Log ticket picker in Create/Edit Discount without changing hours or timelog rules
+- [x] Verify long-title containment, multi-selection and discount save/readback using sample data at 1280px and 644px; 38 discount/timelog tests pass
+- [ ] Signed-in Create Log selection — no managed SSO session, and sample projects have no eligible assigned tickets

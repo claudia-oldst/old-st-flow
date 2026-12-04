@@ -39,3 +39,4 @@
 - "Queue several, then create" windows (Add tickets, Create discounts) render through `_shared/draft-dialog/` `DraftDialog` and `DraftCard`; each feature supplies its own fields and save logic — why: one window frame without features importing each other's forms.
 - A discount's linked tickets are the `epic_discounts.ticket_ids` array (owner's choice, no junction table), reference-only, never in billing maths; the trigger checks them only when changed and restore/UI skip unknown ids — why: no foreign key, so readers must tolerate stale ids.
 - Create/edit discount rules live in the pure `discounts/discountDraft.ts`; editing reuses `CreateDiscountsDialog` via `editing` — why: rules are tested without rendering.
+- Discounts and Create Log share `_shared/tickets/TicketMultiSelect`; callers retain eligibility and mutations — why: consistent bounded search without sharing business rules.
