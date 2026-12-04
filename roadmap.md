@@ -86,6 +86,7 @@
 
 # Mentions column and filter
 - [x] Mentions column (you first with coral ring, +N), Mentions filter group (Me + people mentioned on the project), click opens Discussion; checked in the sample-data preview
-- [ ] Apply `.lovable/pending/ticket_mentions.sql` (new `ticket_mentions` table, comment trigger, one-off backfill, `list_project_tickets` `mention_ids` + `mentionIds`, realtime) — waiting on the user's approval of the database change
-- [ ] After it is applied: add `ticket_mentions` to `useTicketListRealtime` (table list + `changedTicketIds`), embed `ticket_mentions(user_id)` in `fetchTicketById`, delete the pending SQL file
-- [ ] After it is applied: time `list_project_tickets` on the largest project, with and without the mention filter, and report it
+- [x] Database change applied after approval: `ticket_mentions`, comment trigger, backfill (428 mentions from 357 comments on 218 tickets), `list_project_tickets` `mention_ids` + `mentionIds`, realtime
+- [x] Live refresh (`useTicketListRealtime`) and `fetchTicketById` include mentions
+- [x] Timed on the largest project (1,639 tickets): mention lookup ~1 ms per 200-ticket page, mention filter ~4 ms
+- [ ] Signed-in check with real data — blocked by external sign-in; no test session available
